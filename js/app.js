@@ -125,7 +125,8 @@
     lastSearchSongs: [],
     libTab: 'playlists',
     homeList: null,          // canciones que se muestran/listan en el inicio
-    discover: [],            // ids de las vistas previas encontradas
+    discoverMode: 'preview', // 'preview' (Deezer/iTunes 30 s) | 'full' (Archive)
+    discover: [],            // ids de las canciones encontradas en línea
     discoverQuery: '',
     discoverCountry: 'CL',
     discoverProvider: null,
@@ -580,27 +581,39 @@
   ];
 
   function viewDiscover() {
+    const full = state.discoverMode === 'full';
     let html = '<h1 class="greeting">Descubrir</h1>';
 
-    html += '<div class="discover-note">' +
-      '<strong>Vistas previas de 30 segundos</strong> de canciones reales, cortesía de Deezer ' +
-      '(si Deezer no responde, iTunes). Para escuchar <em>canciones completas</em>, pon tus archivos en ' +
-      '<code>music/</code> (ver music/LEEME.txt).' +
+    html += '<div class="discover-modes" role="tablist" aria-label="Tipo de resultado">' +
+      '<button class="mode-btn' + (full ? '' : ' active') + '" data-action="discover-mode" data-mode="preview">Vistas previas (30 s)</button>' +
+      '<button class="mode-btn' + (full ? ' active' : '') + '" data-action="discover-mode" data-mode="full">Canciones completas</button>' +
+      '</div>';
+
+    html += '<div class="discover-note">' + (full
+      ? '<strong>Canciones completas y legales</strong> del Internet Archive: material de dominio publico ' +
+        'y Creative Commons. Suena la cancion entera, sin limite de tiempo. Catalogo independiente ' +
+        '(no incluye musica comercial).'
+      : '<strong>Vistas previas de 30 segundos</strong> de canciones comerciales, cortesia de Deezer ' +
+        '(o iTunes si Deezer no responde). Para escuchar <em>canciones completas</em> de verdad, ' +
+        'cambia a la pestana «Canciones completas» o pon tus archivos en <code>music/</code>.') +
       '</div>';
 
     html += '<form class="discover-form" id="discover-form" autocomplete="off">' +
-      '<input type="search" id="discover-input" placeholder="Artista, canción o álbum..." ' +
-      'value="' + esc(state.discoverQuery) + '" aria-label="Buscar música en línea">' +
-      '<select id="discover-country" aria-label="Paz de la búsqueda">' +
+      '<input type="search" id="discover-input" placeholder="Artista, cancion o album..." ' +
+      'value="' + esc(state.discoverQuery) + '" aria-label="Buscar musica en linea">' +
+      (full ? '' :
+      '<select id="discover-country" aria-label="Pais de la busqueda">' +
       DISCOVER_COUNTRIES.map(c =>
         '<option value="' + c[0] + '"' + (c[0] === (state.discoverCountry || 'CL') ? ' selected' : '') + '>' + c[1] + '</option>').join('') +
-      '</select>' +
+      '</select>') +
       '<button class="btn btn-primary" type="submit">Buscar</button>' +
       '</form>';
 
     html += '<div class="chips discover-chips">' +
-      ['Milo j', 'Bad Bunny', 'Feid', 'Los Bunkers', 'Xavi', 'Gepe'].map(q =>
-        '<button class="chip" data-action="discover-quick" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
+      (full
+        ? ['chill', 'jazz', 'classical', 'ambient', 'blues', 'folk']
+        : ['Milo j', 'Bad Bunny', 'Feid', 'Los Bunkers', 'Xavi', 'Gepe'])
+      .map(q => '<button class="chip" data-action="discover-quick" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
       '</div>';
 
     html += '<div id="discover-results"></div>';
@@ -643,7 +656,10 @@
     state.discoverError = null;
     renderDiscoverResults();
 
-    LB.api.search(q, state.discoverCountry).then(res => {
+    const full = state.discoverMode === 'full';
+    const pedido = full ? LB.api.searchFull(q) : LB.api.search(q, state.discoverCountry);
+
+    pedido.then(res => {
       const ids = D.registerRemote(res.songs);
       state.discover = ids;
       state.discoverProvider = res.provider;
@@ -651,7 +667,7 @@
       renderDiscoverResults();
       hydrateIcons($('#view'));
       showToast(ids.length
-        ? ids.length + ' vistas previas listas (' + res.provider + ')'
+        ? ids.length + (full ? ' canciones completas listas' : ' vistas previas listas') + ' (' + res.provider + ')'
         : 'Sin resultados en ' + res.provider);
     }).catch(err => {
       state.discover = [];
@@ -659,6 +675,14 @@
       state.discoverError = (err && err.message) || 'Error desconocido';
       renderDiscoverResults();
     });
+  }
+
+  function setDiscoverMode(mode) {
+    if (state.discoverMode === mode) return;
+    state.discoverMode = mode;
+    state.discover = [];
+    state.discoverError = null;
+    render(false); // vuelve a pintar la vista con el modo nuevo
   }
 
   function viewHome() {
@@ -1367,6 +1391,7 @@
         doDiscover(q, $('#discover-country').value);
         break;
       }
+      case 'discover-mode': setDiscoverMode(el.dataset.mode); break;
       case 'clear-searches': store.searches.clear(); refreshView(); break;
       case 'goto': location.hash = el.dataset.href; break;
       case 'queue-jump': {

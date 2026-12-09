@@ -52,25 +52,33 @@ spofiy fake/
 
 ## Descubrir música en línea (API)
 
-La pestaña **Descubrir** busca canciones reales y las reproduce al instante,
-sin que copies ningún archivo:
+La pestaña **Descubrir** tiene dos modos:
 
+**1) Vistas previas (30 s)** — música comercial legal:
 - **Deezer (JSONP)** como proveedor principal: sin clave, sin registro, y
   funciona incluso abriendo `index.html` con doble clic.
 - **iTunes** como respaldo: también sin clave; usa `fetch()`, así que
   necesita que la app se abra por http (servidor local o GitHub Pages).
-- Devuelve **vistas previas de 30 segundos** con portadas reales, y se
-  integran al catálogo al vuelo: puedes dar like, añadirlas a una lista,
-  ponerlas en la cola y abrir su página de artista como cualquier otra.
-- Las canciones encontradas son temporales (viven en la sesión); las
-  canciones completas siguen siendo tus archivos de `music/`.
 
-Para probarlo: abre la app → **Descubrir** → escribe "Milo j", "Bad Bunny",
-"Feid"… (o usa los atajos que ya aparecen).
+**2) Canciones completas** — música libre y entera:
+- **Internet Archive** (dominio público y Creative Commons): sin clave, sin
+  registro y también por JSONP, así que funciona con doble clic.
+- Cada búsqueda devuelve canciones **completas** (suelen durar minutos),
+  con su título, artista, álbum y portada reales.
 
-> ¿Canciones completas y legales? Jamendo (Creative Commons, pide una
-> `client_id` gratuita) o tus propios archivos. Spotify y YouTube Music no
-> permiten rellenar reproductores ajenos.
+En ambos modos las canciones se integran al catálogo al vuelo: puedes darles
+like, añadirlas a una lista, ponerlas en la cola y abrir su página de artista
+como cualquier otra. Los resultados son temporales (viven en la sesión).
+
+Para usarlo: abre la app → **Descubrir** → elige el modo → escribe (por
+ejemplo "chill", "jazz" para el Archive; "Milo j" o "Bad Bunny" para vistas
+previas).
+
+> Las canciones comerciales completas (Milo J, Bad Bunny…) no están
+> disponibles legalmente por ninguna API pública: para esas usa tus propios
+> archivos en `music/`. Spotify y YouTube Music no permiten rellenar
+> reproductores ajenos, y las apps que "enlazan" audio de YouTube infringen
+> sus términos y caen por DMCA.
 
 ## Cómo se genera la música
 

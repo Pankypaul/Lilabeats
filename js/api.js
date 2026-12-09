@@ -131,5 +131,74 @@ LB.api = (function () {
     }
   }
 
-  return { search, searchDeezer, searchItunes };
+  /* ---------------- Internet Archive: canciones COMPLETAS ----------------
+   * Contenido de dominio público y Creative Commons. No necesita clave y
+   * soporta JSONP, así que funciona incluso abriendo el archivo con doble
+   * clic. Cada "ítem" puede traer varias pistas: se devuelven todas.
+   * ---------------------------------------------------------------------- */
+
+  function archiveIds(term, rows) {
+    const q = 'mediatype:audio AND title:(' + (term || '').replace(/["()]/g, ' ') + ')';
+    const url = 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) +
+      '&fl[]=identifier&rows=' + (rows || 10) + '&output=json';
+    return jsonp(url);
+  }
+
+  function archiveFiles(files) {
+    const audio = (files || []).filter(f =>
+      f && f.name && /\.(mp3|ogg|m4a|flac)$/i.test(f.name) &&
+      parseFloat(f.length) >= 20 && parseFloat(f.length) <= 900 &&
+      Number(f.size) < 80000000
+    );
+    // MP3 primero (suena en cualquier navegador); si no hay, lo que haya
+    const byExt = ext => audio.filter(f => new RegExp('\\.' + ext + '$', 'i').test(f.name));
+    const mp3 = byExt('mp3');
+    return mp3.length ? mp3 : audio;
+  }
+
+  function songsFromItem(meta, identifier) {
+    const item = (meta && meta.metadata) || {};
+    const out = [];
+    archiveFiles(meta && meta.files).slice(0, 6).forEach(f => {
+      const length = parseFloat(f.length) || 0;
+      out.push({
+        id: 'ia_' + identifier + '_' + String(f.name).replace(/[^\w.-]/g, '_'),
+        title: f.title || String(f.name).replace(/\.[^.]+$/, ''),
+        artistName: f.artist || item.artist || item.creator || 'Artista desconocido',
+        albumName: f.album || item.title || 'Internet Archive',
+        artwork: 'https://archive.org/services/img/' + identifier,
+        duration: Math.round(length) || 30,
+        src: 'https://archive.org/download/' + identifier + '/' + encodeURIComponent(f.name),
+        genre: 'Archivo libre'
+      });
+    });
+    return out;
+  }
+
+  async function searchArchive(term) {
+    const q = (term || '').trim();
+    if (!q) throw new Error('Escribe algo para buscar');
+
+    const found = await archiveIds(q, 10);
+    const ids = (((found || {}).response || {}).docs || []).map(d => d.identifier).filter(Boolean);
+    if (!ids.length) return [];
+
+    const metas = await Promise.all(
+      ids.map(id => jsonp('https://archive.org/metadata/' + id))
+    );
+
+    const songs = [];
+    metas.forEach((meta, i) => {
+      songsFromItem(meta, ids[i]).forEach(s => songs.push(s));
+    });
+    // quita repetidos por URL de origen
+    const seen = {};
+    return songs.filter(s => (seen[s.src] ? false : (seen[s.src] = true))).slice(0, 24);
+  }
+
+  async function searchFull(term) {
+    return { provider: 'Internet Archive', songs: await searchArchive(term) };
+  }
+
+  return { search, searchDeezer, searchItunes, searchArchive, searchFull };
 })();

@@ -826,6 +826,37 @@ button { font-family: inherit; }
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* Selector de modo: vistas previas vs canciones completas */
+.discover-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  padding: 8px 18px;
+  border-radius: 999px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.mode-btn:hover { color: var(--text); }
+.mode-btn.active {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.3);
+}
 .discover-note strong { color: var(--text); }
 .discover-note code {
   background: rgba(255, 255, 255, 0.1);
@@ -874,6 +905,12 @@ button { font-family: inherit; }
 .discover-form select:hover { background: rgba(255, 255, 255, 0.12); }
 
 .discover-form .btn { white-space: nowrap; padding: 11px 22px; }
+
+/* En celular el selector ocupa todo el ancho */
+@media (max-width: 620px) {
+  .discover-modes { display: flex; width: 100%; }
+  .mode-btn { flex: 1; padding: 9px 8px; font-size: 12.5px; }
+}
 
 .discover-chips { margin-bottom: 24px; }
 
