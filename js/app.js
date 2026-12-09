@@ -647,6 +647,12 @@
       songListHTML(state.discover, 'discover');
   }
 
+  /** En modo "canciones completas" no hay selector de país en el formulario. */
+  function discoverCountryValue() {
+    const el = $('#discover-country');
+    return el ? el.value : 'CL';
+  }
+
   function doDiscover(term, country) {
     const q = (term || '').trim();
     if (!q) return;
@@ -1283,7 +1289,7 @@
       const f = e.target;
       if (f.id === 'discover-form') {
         e.preventDefault();
-        doDiscover($('#discover-input').value, $('#discover-country').value);
+        doDiscover($('#discover-input').value, discoverCountryValue());
       }
       if (f.id === 'new-pl-form') { e.preventDefault(); doCreatePlaylist(f.getAttribute('data-song')); }
       if (f.id === 'rename-pl-form') { e.preventDefault(); doRename(f.getAttribute('data-id')); }
@@ -1388,7 +1394,7 @@
         const q = el.dataset.q || '';
         const input = $('#discover-input');
         if (input) input.value = q;
-        doDiscover(q, $('#discover-country').value);
+        doDiscover(q, discoverCountryValue());
         break;
       }
       case 'discover-mode': setDiscoverMode(el.dataset.mode); break;

@@ -183,8 +183,10 @@ LB.api = (function () {
     const ids = (((found || {}).response || {}).docs || []).map(d => d.identifier).filter(Boolean);
     if (!ids.length) return [];
 
+    // Si algún metadato falla (límite de peticiones, ítem caído), se ignora ese
+    // ítem y se queda con el resto en lugar de perder toda la búsqueda.
     const metas = await Promise.all(
-      ids.map(id => jsonp('https://archive.org/metadata/' + id))
+      ids.map(id => jsonp('https://archive.org/metadata/' + id).catch(() => null))
     );
 
     const songs = [];
