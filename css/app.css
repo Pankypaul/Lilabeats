@@ -811,6 +811,108 @@ button { font-family: inherit; }
 }
 .create-icon svg { width: 20px; height: 20px; }
 
+/* ============================================================
+   Descubrir (música en línea)
+   ============================================================ */
+
+.discover-note {
+  max-width: 720px;
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.discover-note strong { color: var(--text); }
+.discover-note code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #e9d5ff;
+}
+
+.discover-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 720px;
+  margin-bottom: 16px;
+}
+
+.discover-form input[type="search"] {
+  flex: 1;
+  min-width: 190px;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 11px 18px;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.discover-form input::placeholder { color: var(--faint); }
+.discover-form input:focus { border-color: rgba(168, 85, 247, 0.55); background: rgba(255, 255, 255, 0.1); }
+
+.discover-form select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 11px 14px;
+  cursor: pointer;
+  outline: none;
+}
+.discover-form select:hover { background: rgba(255, 255, 255, 0.12); }
+
+.discover-form .btn { white-space: nowrap; padding: 11px 22px; }
+
+.discover-chips { margin-bottom: 24px; }
+
+.discover-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 30px 4px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent);
+  animation: lb-spin 0.75s linear infinite;
+}
+@keyframes lb-spin { to { transform: rotate(360deg); } }
+
+.discover-error {
+  max-width: 640px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.discover-error .muted { display: block; margin-top: 6px; color: rgba(254, 202, 202, 0.65); font-size: 12px; }
+
+/* Portadas reales (vienen de la API): se ocultan letra y textura */
+.cover.has-img { background-size: cover; background-position: center; }
+.cover.has-img::before,
+.cover.has-img::after { display: none; }
+
 .search-item {
   display: flex;
   align-items: center;
@@ -1186,7 +1288,7 @@ button { font-family: inherit; }
   /* Barra de navegación inferior: al final de todo la pantalla */
   .bottom-nav {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     left: 0;
     right: 0;
@@ -1200,12 +1302,18 @@ button { font-family: inherit; }
   .bottom-nav .nav-item {
     flex-direction: column;
     gap: 3px;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     padding: 5px 2px;
     border-radius: 12px;
     justify-items: center;
   }
+
+  /* En iOS los inputs con letra pequeña provocan zoom al enfocar */
+  .discover-form input,
+  .discover-form select,
+  .topbar-search input,
+  .modal .field input { font-size: 16px; }
   .bottom-nav .nav-item.active { color: var(--accent); background: var(--accent-soft); }
 
   /* Reproductor apilado: canción · controles · progreso */

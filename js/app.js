@@ -50,10 +50,13 @@
     return (words[0][0] + words[1][0]).toUpperCase();
   }
 
-  function coverHTML(colors, text, cls, inner) {
+  function coverHTML(colors, text, cls, inner, image) {
     const c1 = colors && colors[0] ? colors[0] : '#3b3b4f';
     const c2 = colors && colors[1] ? colors[1] : '#1b1b26';
-    return '<div class="cover ' + (cls || '') + '" style="--c1:' + c1 + ';--c2:' + c2 + '" ' +
+    const style = image
+      ? '--c1:' + c1 + ';--c2:' + c2 + ';background-image:url(' + esc(image) + ')'
+      : '--c1:' + c1 + ';--c2:' + c2;
+    return '<div class="cover ' + (cls || '') + (image ? ' has-img' : '') + '" style="' + style + '" ' +
       'data-letter="' + esc(initials(text)) + '"' + (inner ? '' : ' aria-hidden="true"') + '>' +
       (inner || '') + '</div>';
   }
@@ -120,7 +123,14 @@
     route: { name: 'home', param: null },
     query: '',
     lastSearchSongs: [],
-    libTab: 'playlists'
+    libTab: 'playlists',
+    homeList: null,          // canciones que se muestran/listan en el inicio
+    discover: [],            // ids de las vistas previas encontradas
+    discoverQuery: '',
+    discoverCountry: 'CL',
+    discoverProvider: null,
+    discoverLoading: false,
+    discoverError: null
   };
 
   const player = {
@@ -148,6 +158,7 @@
   function resolveSongs(ctx) {
     if (!ctx || ctx === 'queue') return player.queue.slice();
     if (ctx === 'home') return (state.homeList || []).slice();
+    if (ctx === 'discover') return (state.discover || []).slice();
     if (ctx === 'liked') return store.likes.all().slice();
     if (ctx === 'search') return state.lastSearchSongs.slice();
     const parts = ctx.split(':');
@@ -465,7 +476,7 @@
     let html = '<div class="song-row' + (playing ? ' playing' : '') + '" data-action="play-song" data-id="' + song.id + '"' + ctxAttr + '>' +
       '<div class="sr-index"><span class="sr-index-text">' + num + '</span><span class="sr-play"></span></div>' +
       '<div class="sr-main">' +
-      coverHTML(artist ? artist.colors : null, song.title, 'xs') +
+      coverHTML(artist ? artist.colors : null, song.title, 'xs', null, song.artwork) +
       '<div class="sr-text"><span class="sr-title">' + esc(song.title) + '</span>' +
       '<span class="sr-sub"><a href="#/artist/' + song.artist + '">' + esc(artist ? artist.name : '?') + '</a></span></div>' +
       '</div>' +
@@ -559,6 +570,95 @@
     return '<div class="empty-state"><h3>No encontramos esa página</h3>' +
       '<p>Puede que el enlace haya cambiado de lugar.</p>' +
       '<a class="btn btn-primary" href="#/home">Ir al inicio</a></div>';
+  }
+
+  /* ---------------- Descubrir (música en línea) ---------------- */
+
+  const DISCOVER_COUNTRIES = [
+    ['CL', 'Chile'], ['MX', 'México'], ['AR', 'Argentina'], ['CO', 'Colombia'],
+    ['ES', 'España'], ['US', 'EE.UU.'], ['PE', 'Perú'], ['UY', 'Uruguay']
+  ];
+
+  function viewDiscover() {
+    let html = '<h1 class="greeting">Descubrir</h1>';
+
+    html += '<div class="discover-note">' +
+      '<strong>Vistas previas de 30 segundos</strong> de canciones reales, cortesía de Deezer ' +
+      '(si Deezer no responde, iTunes). Para escuchar <em>canciones completas</em>, pon tus archivos en ' +
+      '<code>music/</code> (ver music/LEEME.txt).' +
+      '</div>';
+
+    html += '<form class="discover-form" id="discover-form" autocomplete="off">' +
+      '<input type="search" id="discover-input" placeholder="Artista, canción o álbum..." ' +
+      'value="' + esc(state.discoverQuery) + '" aria-label="Buscar música en línea">' +
+      '<select id="discover-country" aria-label="Paz de la búsqueda">' +
+      DISCOVER_COUNTRIES.map(c =>
+        '<option value="' + c[0] + '"' + (c[0] === (state.discoverCountry || 'CL') ? ' selected' : '') + '>' + c[1] + '</option>').join('') +
+      '</select>' +
+      '<button class="btn btn-primary" type="submit">Buscar</button>' +
+      '</form>';
+
+    html += '<div class="chips discover-chips">' +
+      ['Milo j', 'Bad Bunny', 'Feid', 'Los Bunkers', 'Xavi', 'Gepe'].map(q =>
+        '<button class="chip" data-action="discover-quick" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
+      '</div>';
+
+    html += '<div id="discover-results"></div>';
+    return html;
+  }
+
+  function renderDiscoverResults() {
+    const box = $('#discover-results');
+    if (!box) return;
+
+    if (state.discoverLoading) {
+      box.innerHTML = '<div class="discover-loading"><span class="spinner" aria-hidden="true"></span>' +
+        'Buscando música en línea…</div>';
+      return;
+    }
+    if (state.discoverError) {
+      box.innerHTML = '<div class="discover-error">' +
+        '<strong>No se pudo completar la búsqueda.</strong><br>' + esc(state.discoverError) +
+        '<br><span class="muted">Si abriste la app con doble clic, Deezer debería funcionar igual; ' +
+        'iTunes necesita que la app se abra por http (servidor local o GitHub Pages).</span></div>';
+      return;
+    }
+    if (!state.discover.length) {
+      box.innerHTML = '<div class="empty-state"><h3>Busca música para escuchar</h3>' +
+        '<p>Escribe un artista o canción: te traigo vistas previas de 30 segundos.</p></div>';
+      return;
+    }
+
+    const who = state.discoverProvider ? ' · resultados de ' + state.discoverProvider : '';
+    box.innerHTML = '<div class="section-head"><h2>' + state.discover.length + ' canciones' + who + '</h2></div>' +
+      songListHTML(state.discover, 'discover');
+  }
+
+  function doDiscover(term, country) {
+    const q = (term || '').trim();
+    if (!q) return;
+    state.discoverQuery = q;
+    state.discoverCountry = country || 'CL';
+    state.discoverLoading = true;
+    state.discoverError = null;
+    renderDiscoverResults();
+
+    LB.api.search(q, state.discoverCountry).then(res => {
+      const ids = D.registerRemote(res.songs);
+      state.discover = ids;
+      state.discoverProvider = res.provider;
+      state.discoverLoading = false;
+      renderDiscoverResults();
+      hydrateIcons($('#view'));
+      showToast(ids.length
+        ? ids.length + ' vistas previas listas (' + res.provider + ')'
+        : 'Sin resultados en ' + res.provider);
+    }).catch(err => {
+      state.discover = [];
+      state.discoverLoading = false;
+      state.discoverError = (err && err.message) || 'Error desconocido';
+      renderDiscoverResults();
+    });
   }
 
   function viewHome() {
@@ -793,7 +893,7 @@
      Render y navegación
      ============================================================ */
 
-  const NAV_MAP = { home: 'home', search: 'search', library: 'library', playlist: 'library', liked: 'library', artist: 'library', album: 'library' };
+  const NAV_MAP = { home: 'home', search: 'search', discover: 'discover', library: 'library', playlist: 'library', liked: 'library', artist: 'library', album: 'library' };
 
   function parseHash() {
     const raw = (location.hash || '').replace(/^#\/?/, '');
@@ -801,7 +901,7 @@
       try { return decodeURIComponent(p); } catch (e) { return p; }
     });
     if (!parts.length) return { name: 'home', param: null };
-    const known = ['home', 'search', 'library', 'playlist', 'liked', 'artist', 'album'];
+    const known = ['home', 'search', 'discover', 'library', 'playlist', 'liked', 'artist', 'album'];
     const name = known.indexOf(parts[0]) !== -1 ? parts[0] : '404';
     return { name: name, param: parts[1] || null };
   }
@@ -849,6 +949,7 @@
     switch (route.name) {
       case 'home': view.innerHTML = viewHome(); break;
       case 'search': view.innerHTML = viewSearch(); break;
+      case 'discover': view.innerHTML = viewDiscover(); renderDiscoverResults(); break;
       case 'library': view.innerHTML = viewLibrary(); break;
       case 'playlist': view.innerHTML = viewPlaylistView(route.param); break;
       case 'liked': view.innerHTML = viewLiked(); break;
@@ -1156,6 +1257,10 @@
 
     document.addEventListener('submit', e => {
       const f = e.target;
+      if (f.id === 'discover-form') {
+        e.preventDefault();
+        doDiscover($('#discover-input').value, $('#discover-country').value);
+      }
       if (f.id === 'new-pl-form') { e.preventDefault(); doCreatePlaylist(f.getAttribute('data-song')); }
       if (f.id === 'rename-pl-form') { e.preventDefault(); doRename(f.getAttribute('data-id')); }
     });
@@ -1253,6 +1358,13 @@
         const q = el.dataset.q || '';
         state.query = q;
         location.hash = '#/search/' + encodeURIComponent(q);
+        break;
+      }
+      case 'discover-quick': {
+        const q = el.dataset.q || '';
+        const input = $('#discover-input');
+        if (input) input.value = q;
+        doDiscover(q, $('#discover-country').value);
         break;
       }
       case 'clear-searches': store.searches.clear(); refreshView(); break;

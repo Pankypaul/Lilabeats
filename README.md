@@ -45,9 +45,32 @@ spofiy fake/
     ├── data.js         Catálogo: artistas, álbumes, canciones y listas
     ├── store.js        Persistencia en localStorage (usuarios y datos)
     ├── auth.js         Lógica del login/registro
-    ├── audio.js        Motor de audio sintetizado (Web Audio API)
+    ├── api.js          Búsqueda de música en línea (Deezer / iTunes)
+    ├── audio.js        Motor de audio: archivos reales o sintetizador
     └── app.js          Vistas, reproductor, cola, listas y eventos
 ```
+
+## Descubrir música en línea (API)
+
+La pestaña **Descubrir** busca canciones reales y las reproduce al instante,
+sin que copies ningún archivo:
+
+- **Deezer (JSONP)** como proveedor principal: sin clave, sin registro, y
+  funciona incluso abriendo `index.html` con doble clic.
+- **iTunes** como respaldo: también sin clave; usa `fetch()`, así que
+  necesita que la app se abra por http (servidor local o GitHub Pages).
+- Devuelve **vistas previas de 30 segundos** con portadas reales, y se
+  integran al catálogo al vuelo: puedes dar like, añadirlas a una lista,
+  ponerlas en la cola y abrir su página de artista como cualquier otra.
+- Las canciones encontradas son temporales (viven en la sesión); las
+  canciones completas siguen siendo tus archivos de `music/`.
+
+Para probarlo: abre la app → **Descubrir** → escribe "Milo j", "Bad Bunny",
+"Feid"… (o usa los atajos que ya aparecen).
+
+> ¿Canciones completas y legales? Jamendo (Creative Commons, pide una
+> `client_id` gratuita) o tus propios archivos. Spotify y YouTube Music no
+> permiten rellenar reproductores ajenos.
 
 ## Cómo se genera la música
 

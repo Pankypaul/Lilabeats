@@ -169,10 +169,74 @@ LB.data = (function () {
     return palette[h % palette.length];
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Canciones en línea (vistas previas de Deezer / iTunes)             */
+  /* Se agregan al catálogo "en caliente" para que todas las vistas     */
+  /* (listas, favoritos, cola, artista, álbum) funcionen igual.         */
+  /* ------------------------------------------------------------------ */
+
+  function slugId(prefix, str) {
+    let h = 0;
+    const s = String(str || '').toLowerCase();
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return prefix + h.toString(36);
+  }
+
+  function registerRemote(list) {
+    list = list || [];
+    const ids = [];
+    list.forEach(raw => {
+      if (!raw || !raw.src) return;
+
+      const arId = slugId('ar_r_', raw.artistName);
+      if (!artistIndex[arId]) {
+        const artist = {
+          id: arId,
+          name: raw.artistName,
+          genre: 'Vista previa',
+          colors: pickColors(raw.artistName),
+          listeners: 0,
+          bio: 'Resultado de música en línea: vistas previas de 30 segundos.'
+        };
+        artists.push(artist);
+        artistIndex[arId] = artist;
+      }
+
+      const alId = slugId('al_r_', raw.artistName + '|' + raw.albumName);
+      if (!albumIndex[alId]) {
+        const album = { id: alId, title: raw.albumName, artist: arId, year: 2026 };
+        albums.push(album);
+        albumIndex[alId] = album;
+      }
+
+      if (songIndex[raw.id]) {
+        songIndex[raw.id].src = raw.src; // refresca la URL (los previews caducan)
+      } else {
+        const song = {
+          id: raw.id,
+          title: raw.title,
+          artist: arId,
+          album: alId,
+          duration: 30,          // duran 30 s; el archivo real la corrige solo
+          src: raw.src,
+          artwork: raw.artwork || null,
+          remote: true,
+          fullDuration: raw.fullDuration || 0
+          // pattern/scale/root/bpm los rellena audio.js si hace falta
+        };
+        songs.push(song);
+        songIndex[raw.id] = song;
+      }
+      ids.push(raw.id);
+    });
+    // la API puede traer la misma canción dos veces: evita filas repetidas
+    return ids.filter((v, i, arr) => arr.indexOf(v) === i);
+  }
+
   return {
     artists, albums, songs, playlists, genres,
     songById, artistById, albumById, playlistById,
     songsByArtist, albumSongs, artistName, albumTitle,
-    searchAll, pickColors
+    searchAll, pickColors, registerRemote
   };
 })();

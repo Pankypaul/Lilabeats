@@ -37,6 +37,12 @@ TUS ARCHIVOS ACTUALES (ya conectados a js/data.js)
    Para cambiar título/artista/portada de una canción, edita la línea
    correspondiente en js/data.js (campos title, artist, album, colors).
 
+¿NO TIENES LOS ARCHIVOS?
+------------------------
+Desde la pestaña "Descubrir" de la app puedes buscar canciones reales
+(Deezer / iTunes) y escuchar vistas previas de 30 segundos sin bajar nada.
+Sigue siendo material con derechos: úsalo para probar la app.
+
 CONSEJOS
 --------
 * La app funciona abriendo index.html con doble clic: los <audio>
