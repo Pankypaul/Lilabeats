@@ -1,0 +1,57 @@
+CÓMO PONER MÚSICA REAL EN LILABEATS
+===================================
+
+1. Copia tus archivos dentro de esta carpeta "music".
+   Formatos que funcionan: .mp3, .ogg, .wav, .m4a y también
+   .webm y .mp4 (los videos descargados de YouTube sirven:
+   el reproductor usa solo su pista de audio).
+
+2. Abre js/data.js y busca la canción que quieres reemplazar.
+   Cada canción tiene un campo "src" que hoy está en null:
+
+     { id: 'so_01', title: 'Luz de Neón', ..., src: null }
+
+   Cámbialo por la ruta de tu archivo, por ejemplo:
+
+     src: 'music/luz-de-neon.mp3'
+
+   Usa rutas relativas (empiezan por "music/"), sin "C:\" ni
+   barras invertidas. Los nombres sin espacios y en minúsculas
+   funcionan mejor.
+
+3. Guarda y recarga la app (F5). Esa canción sonará con tu archivo;
+   las que se quedan en null siguen con el sonido sintetizado.
+
+TUS ARCHIVOS ACTUALES (ya conectados a js/data.js)
+-------------------------------------------------
+   music/xavi-la-victima.webm   Xavi - La Víctima
+   music/xavi-tu-casi-algo.webm Xavi, Fabio Capri - Tu Casi Algo
+   music/xavi-modo-dnd.webm     Xavi, Tony Aguirre - Modo DND
+   music/humbe-fantasmas.webm   HUMBE - Fantasmas
+   music/pieces.mp4             Pieces (sin artista conocido)
+
+   Aparecen en la lista "Mi música" del inicio. Los nombres fueron
+   normalizados (minúsculas, sin espacios) para que funcionen bien
+   como rutas; puede renombrarlos si quieres, pero entonces hay que
+   actualizar el campo "src" en js/data.js.
+   Para cambiar título/artista/portada de una canción, edita la línea
+   correspondiente en js/data.js (campos title, artist, album, colors).
+
+CONSEJOS
+--------
+* La app funciona abriendo index.html con doble clic: los <audio>
+  leen archivos locales sin necesidad de servidor ni internet.
+* Si esta carpeta está dentro de OneDrive, recuerda que los MP3 se
+  sincronizan a la nube y ocupan espacio de tu cuenta.
+* Para cambiar la portada de una canción, edita sus "colors" en
+  js/data.js: colors: ['#a855f7', '#3b82f6'].
+* ¿Muchas canciones? Puedes añadir las tuyas copiando una línea del
+  catálogo y cambiando id, title, artist, album, duration y src.
+  duration es la duración en segundos (lo muestra la barra mientras
+  carga el archivo; después se lee sola del MP3).
+  Los campos pattern/scale/root/bpm son OPCIONALES: si los omites,
+  la app usa una melodía por defecto como respaldo (por ejemplo, si
+  el MP3 no se encuentra o quieres quitarle el sonido después).
+* Sobre derechos: usa archivos de los que tengas derechos (tu propia
+  música, compras legales, Creative Commons...). Spotify y YouTube
+  Music no permiten descargar su catálogo para otras apps.

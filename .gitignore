@@ -1,0 +1,25 @@
+# LilaBeats - qué NO se sube al repositorio
+#
+# La música real NO se sube: material con derechos de autor y los archivos
+# superan el límite de 100 MB por archivo de GitHub. Cada uno pone sus
+# propios archivos en music/ (instrucciones en music/LEEME.txt).
+music/*.mp3
+music/*.m4a
+music/*.ogg
+music/*.opus
+music/*.wav
+music/*.flac
+music/*.webm
+music/*.mp4
+
+# ...pero sí documentamos cómo ponerla:
+!music/LEEME.txt
+
+# Basura del sistema y de editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+node_modules/
+.vscode/
+.idea/

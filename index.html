@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LilaBeats · Iniciar sesión</title>
+  <meta name="description" content="LilaBeats — reproductor de música.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M24 40a6 6 0 1 1-6-6 6 6 0 0 1 6 6V22h8a8 8 0 0 1 8 8' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+
+    <section class="auth-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="72" height="72">
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a855f7"/>
+              <stop offset="1" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#lg)"/>
+          <path d="M24 40a6 6 0 1 1-6-6 6 6 0 0 1 6 6V22h8a8 8 0 0 1 8 8"
+                fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <span>LilaBeats</span>
+      </div>
+      <h1>Tu música,<br>en todas partes.</h1>
+      <p class="brand-lead">
+        Millones de canciones y playlists para cada momento. Escucha, guarda y arma
+        tu propia biblioteca.
+      </p>
+      <ul class="brand-list">
+        <li>Reproductor con volumen, repetición y cola</li>
+        <li>Playlists, likes y búsqueda instantánea</li>
+        <li>Funciona sin conexión: tus datos se quedan en tu equipo</li>
+      </ul>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Modo de acceso">
+          <button type="button" class="auth-tab active" data-mode="login" role="tab" aria-selected="true">Iniciar sesión</button>
+          <button type="button" class="auth-tab" data-mode="register" role="tab" aria-selected="false">Crear cuenta</button>
+        </div>
+
+        <p class="auth-subtitle" id="auth-subtitle">Inicia sesión para seguir escuchando.</p>
+
+        <form id="auth-form" novalidate autocomplete="on">
+          <div class="field" id="field-name-group" hidden>
+            <label for="name">Nombre</label>
+            <input type="text" id="name" name="name" placeholder="Tu nombre" autocomplete="name">
+          </div>
+
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" name="email" placeholder="tu@correo.com" autocomplete="email" required>
+          </div>
+
+          <div class="field">
+            <label for="pass">Contraseña</label>
+            <div class="field-pass">
+              <input type="password" id="pass" name="pass" placeholder="Mínimo 6 caracteres" autocomplete="current-password" required>
+              <button type="button" id="toggle-pass" class="link-btn" aria-label="Mostrar contraseña">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="field" id="field-repeat-group" hidden>
+            <label for="pass-repeat">Repetir contraseña</label>
+            <input type="password" id="pass-repeat" name="pass-repeat" placeholder="Repite tu contraseña" autocomplete="new-password">
+          </div>
+
+          <p class="auth-error" id="auth-error" role="alert" hidden></p>
+
+          <button type="submit" class="btn-primary" id="submit-btn">Iniciar sesión</button>
+        </form>
+
+        <div class="auth-divider"><span>o</span></div>
+
+        <button type="button" class="btn-ghost" id="demo-btn">Entrar como invitado</button>
+
+        <p class="auth-legal">
+          Demo educativa · Los datos se guardan solo en este navegador.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
