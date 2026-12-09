@@ -65,6 +65,9 @@ button { font-family: inherit; }
   height: calc(100dvh - var(--player-h));
 }
 
+/* Barra de navegación inferior: solo visible en celular */
+.bottom-nav { display: none; }
+
 .sidebar {
   background: var(--sidebar);
   border-right: 1px solid var(--border);
@@ -434,15 +437,30 @@ button { font-family: inherit; }
   min-height: 2.7em;
 }
 
-.card .play-fab {
+/* El botón de play vive DENTRO de la portada, así se posiciona solo
+   sin importar el tamaño de la tarjeta (móvil incluido) */
+.cover .play-fab {
   position: absolute;
-  right: 16px;
-  top: 138px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
   opacity: 0;
-  transform: translateY(8px);
+  transform: translateY(8px) scale(0.9);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
-.card:hover .play-fab { opacity: 1; transform: none; }
+.card:hover .play-fab,
+.quick-card:hover .play-fab { opacity: 1; transform: none; }
+
+/* En pantallas táctiles no hay hover: los controles se ven siempre */
+@media (hover: none) {
+  .card .play-fab,
+  .quick-card .play-fab { opacity: 1; transform: none; }
+  .song-row .icon-btn,
+  .queue-item .icon-btn,
+  .icon-btn { opacity: 1; }
+  .song-row:hover .sr-index-text { display: none; }
+  .song-row .sr-play { display: block; }
+}
 
 /* Rejilla genérica */
 .grid {
@@ -487,6 +505,8 @@ button { font-family: inherit; }
 
 .cover.xs { width: 40px; }
 .cover.xs::before { font-size: 18px; }
+.cover.round { border-radius: 50%; }
+.cover.round .play-fab { right: 6px; bottom: 6px; width: 36px; height: 36px; }
 .cover.quick-cover { width: 74px; height: 74px; border-radius: 10px 0 0 10px; }
 .cover.quick-cover::before { font-size: 30px; }
 .cover.sm { width: 56px; }
@@ -1091,32 +1111,152 @@ button { font-family: inherit; }
 
 /* ============================================================
    Responsive
+   Escritorio (>1200) · Portátil (961-1200) · Tablet (621-960)
+   · Celular (<=620, con barra inferior)
    ============================================================ */
 
+/* ---------- Portátil / tablet horizontal: la cola se superpone ---------- */
 @media (max-width: 1120px) {
-  .queue-panel { position: fixed; right: 0; top: 0; bottom: var(--player-h); z-index: 60; box-shadow: var(--shadow); }
+  .queue-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: var(--player-h);
+    z-index: 60;
+    box-shadow: var(--shadow);
+  }
   .player-right #viz { display: none; }
+  .queue-item .qi-sub { font-size: 11.5px; }
 }
 
-@media (max-width: 860px) {
+/* ---------- Tablet vertical: barra lateral de iconos ---------- */
+@media (max-width: 860px) and (min-width: 621px) {
   .app { grid-template-columns: 76px minmax(0, 1fr); }
-  .sidebar { padding: 14px 8px; }
-  .logo span, .nav-item span:not(.nav-icon), .sidebar-block, .sidebar-foot, .user-name { display: none; }
+  .sidebar { padding: 14px 8px; align-items: center; }
+  .logo span,
+  .nav-item span:not(.nav-icon),
+  .sidebar-block,
+  .sidebar-foot,
+  .user-name { display: none; }
   .logo { justify-content: center; }
   .nav-item { justify-content: center; padding: 12px; }
-  .view { padding: 4px 16px 40px; }
+  .view { padding: 4px 16px 32px; }
   .topbar { padding: 12px 16px; }
-  .song-head, .song-row { grid-template-columns: 28px minmax(0, 1fr) 44px 40px; }
+
+  /* Lista de canciones: se oculta el álbum, like/duración/menú siguen */
+  .song-head, .song-row { grid-template-columns: 24px minmax(0, 1fr) 34px 46px 36px; gap: 10px; }
   .song-head .col-album, .song-row .sr-album { display: none; }
-  .hero-xxl .cover { width: 150px; }
+  .song-head > div:nth-child(4) { display: none; } /* hueco del like */
+
   .hero { gap: 16px; }
+  .hero-xxl .cover, .hero-lg .cover { width: 140px; }
+  .hero-title { letter-spacing: -0.8px; }
+  .quick-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 }
 
+/* ---------- Celular ---------- */
 @media (max-width: 620px) {
-  .player { grid-template-columns: minmax(0, 1fr) auto; }
-  .player-center { grid-column: 1 / -1; order: -1; }
+  :root { --player-h: 142px; }
+
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+
+  /* Barra de navegación inferior */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--player-h);
+    background: rgba(13, 13, 20, 0.97);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    z-index: 55;
+  }
+  .bottom-nav .nav-item {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 2px;
+    border-radius: 12px;
+    justify-items: center;
+  }
+  .bottom-nav .nav-item.active { color: var(--accent); background: var(--accent-soft); }
+
+  /* Reproductor apilado: canción · controles · progreso */
+  .player {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  }
+  .player-song { width: 100%; }
+  .player-song .cover { width: 46px; }
+  .player-center { width: 100%; gap: 2px; }
+  .player-controls { gap: 4px; }
+  .player-controls .icon-btn { width: 40px; height: 40px; }
+  .player-controls .play-btn { width: 46px; height: 46px; }
+  .player-progress { max-width: none; gap: 8px; }
   .player-right { display: none; }
-  .player-progress { max-width: none; }
+  .like-btn { width: 40px; height: 40px; margin-left: auto; }
+
+  /* Contenido */
+  .view { padding: 2px 14px 28px; }
+  .topbar { padding: 10px 12px; gap: 10px; }
+  .user-chip { padding: 4px; }
+  .user-chip .caret { display: none; }
+  .user-chip .user-name { display: none; }
+  .greeting { font-size: 25px; margin: 6px 0 16px; }
+  .section { margin: 24px 0 6px; }
+  .section-head h2 { font-size: 18px; }
+
+  /* Cabeceras: portada arriba, texto debajo */
+  .hero { flex-direction: column; align-items: flex-start; gap: 14px; padding: 14px 2px 16px; }
+  .hero-xxl .cover, .hero-lg .cover { width: 148px; }
+  .hero-title { font-size: 27px; letter-spacing: -0.7px; }
+  .hero-kind { margin-bottom: 6px; }
+  .hero-actions { gap: 14px; padding-bottom: 12px; }
+  .play-fab { width: 48px; height: 48px; }
+
+  /* Listas y tarjetas */
+  .quick-grid { grid-template-columns: 1fr; gap: 10px; }
+  .quick-card .quick-cover { width: 58px; height: 58px; }
+  .quick-card h3 { font-size: 14px; padding-right: 56px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card { padding: 10px; }
+  .card h3 { font-size: 13.5px; }
+  .card p { font-size: 11.5px; }
+  .shelf { grid-auto-columns: minmax(146px, 1fr); gap: 10px; }
+
+  /* Canciones más compactas */
+  .song-head, .song-row { grid-template-columns: 20px minmax(0, 1fr) 28px 40px 32px; gap: 7px; padding: 6px 6px; }
+  .song-row .cover.xs { display: none; }
+  .sr-index { height: 20px; }
+  .sr-title { font-size: 13.5px; }
+  .sr-sub { font-size: 11.5px; }
+  .sr-dur { font-size: 11.5px; }
+  .song-head > div:nth-child(4) { display: none; }
+
+  /* Cola a pantalla completa */
+  .queue-panel { width: min(340px, calc(100vw - 24px)); }
+
+  /* Avisos flotantes por encima de la barra inferior */
+  .toast { bottom: calc(var(--player-h) + 62px); max-width: calc(100vw - 28px); }
+
+  .modal { padding: 20px; }
+  .empty-state { padding: 40px 12px; }
+}
+
+/* ---------- Celulares muy chicos ---------- */
+@media (max-width: 380px) {
+  .grid { grid-template-columns: 1fr; }
+  .hero-xxl .cover, .hero-lg .cover { width: 120px; }
+  .hero-title { font-size: 24px; }
+  .player-controls { gap: 0; }
 }
 
 /* Accesibilidad: foco visible */

@@ -50,11 +50,12 @@
     return (words[0][0] + words[1][0]).toUpperCase();
   }
 
-  function coverHTML(colors, text, cls) {
+  function coverHTML(colors, text, cls, inner) {
     const c1 = colors && colors[0] ? colors[0] : '#3b3b4f';
     const c2 = colors && colors[1] ? colors[1] : '#1b1b26';
     return '<div class="cover ' + (cls || '') + '" style="--c1:' + c1 + ';--c2:' + c2 + '" ' +
-      'data-letter="' + esc(initials(text)) + '" aria-hidden="true"></div>';
+      'data-letter="' + esc(initials(text)) + '"' + (inner ? '' : ' aria-hidden="true"') + '>' +
+      (inner || '') + '</div>';
   }
 
   function debounce(fn, ms) {
@@ -500,10 +501,10 @@
     const colors = pl.colors || D.pickColors(pl.id);
     const count = pl.songs.length;
     return '<a class="card" href="#/playlist/' + pl.id + '">' +
-      coverHTML(colors, pl.title, 'lg') +
+      coverHTML(colors, pl.title, 'lg',
+        '<button class="play-fab sm" data-action="play-pl" data-ctx="playlist:' + pl.id + '" title="Reproducir ' + esc(pl.title) + '" aria-label="Reproducir">' + icons.play + '</button>') +
       '<h3>' + esc(pl.title) + '</h3>' +
       '<p>' + esc(isUser ? 'Lista tuya' : (pl.curator || 'LilaBeats')) + ' · ' + count + (count === 1 ? ' canción' : ' canciones') + '</p>' +
-      '<button class="play-fab sm" data-action="play-pl" data-id="' + pl.id + '" title="Reproducir" aria-label="Reproducir">' + icons.play + '</button>' +
       '</a>';
   }
 
@@ -511,20 +512,21 @@
     const artist = D.artistById(al.artist);
     const songs = D.albumSongs(al.id);
     return '<a class="card" href="#/album/' + al.id + '">' +
-      coverHTML(artist ? artist.colors : null, al.title, 'lg') +
+      coverHTML(artist ? artist.colors : null, al.title, 'lg',
+        '<button class="play-fab sm" data-action="play-pl" data-ctx="album:' + al.id + '" title="Reproducir ' + esc(al.title) + '" aria-label="Reproducir">' + icons.play + '</button>') +
       '<h3>' + esc(al.title) + '</h3>' +
       '<p>' + esc(artist ? artist.name : '') + ' · ' + al.year + ' · ' + songs.length + ' canciones</p>' +
-      '<button class="play-fab sm" data-action="play-pl" data-ctx="album:' + al.id + '" title="Reproducir" aria-label="Reproducir">' + icons.play + '</button>' +
       '</a>';
   }
 
   function artistCardHTML(ar) {
     const songs = D.songsByArtist(ar.id);
     return '<a class="card" href="#/artist/' + ar.id + '">' +
-      '<div class="cover lg" style="--c1:' + ar.colors[0] + ';--c2:' + ar.colors[1] + ';border-radius:50%" data-letter="' + esc(initials(ar.name)) + '" aria-hidden="true"></div>' +
+      '<div class="cover lg round" style="--c1:' + ar.colors[0] + ';--c2:' + ar.colors[1] + '" data-letter="' + esc(initials(ar.name)) + '">' +
+      '<button class="play-fab sm" data-action="play-pl" data-ctx="artist:' + ar.id + '" title="Reproducir ' + esc(ar.name) + '" aria-label="Reproducir">' + icons.play + '</button>' +
+      '</div>' +
       '<h3>' + esc(ar.name) + '</h3>' +
       '<p>' + esc(ar.genre) + ' · ' + songs.length + (songs.length === 1 ? ' canción' : ' canciones') + '</p>' +
-      '<button class="play-fab sm" data-action="play-pl" data-ctx="artist:' + ar.id + '" title="Reproducir" aria-label="Reproducir">' + icons.play + '</button>' +
       '</a>';
   }
 
@@ -1166,6 +1168,9 @@
 
     const el = target.closest('[data-action]');
     if (!el) return;
+    // Las acciones navegan por código: evita que el <a> que las contiene
+    // (tarjetas con botón de play) también salte de página.
+    if (el.tagName === 'A' || el.closest('a')) e.preventDefault();
     const action = el.getAttribute('data-action');
     const id = el.dataset.id || null;
     const ctx = el.dataset.ctx || el.getAttribute('data-ctx') || null;
