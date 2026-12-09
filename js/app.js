@@ -125,10 +125,8 @@
     lastSearchSongs: [],
     libTab: 'playlists',
     homeList: null,          // canciones que se muestran/listan en el inicio
-    discoverMode: 'preview', // 'preview' (Deezer/iTunes 30 s) | 'full' (Archive)
     discover: [],            // ids de las canciones encontradas en línea
     discoverQuery: '',
-    discoverCountry: 'CL',
     discoverProvider: null,
     discoverLoading: false,
     discoverError: null
@@ -575,44 +573,23 @@
 
   /* ---------------- Descubrir (música en línea) ---------------- */
 
-  const DISCOVER_COUNTRIES = [
-    ['CL', 'Chile'], ['MX', 'México'], ['AR', 'Argentina'], ['CO', 'Colombia'],
-    ['ES', 'España'], ['US', 'EE.UU.'], ['PE', 'Perú'], ['UY', 'Uruguay']
-  ];
-
   function viewDiscover() {
-    const full = state.discoverMode === 'full';
     let html = '<h1 class="greeting">Descubrir</h1>';
 
-    html += '<div class="discover-modes" role="tablist" aria-label="Tipo de resultado">' +
-      '<button class="mode-btn' + (full ? '' : ' active') + '" data-action="discover-mode" data-mode="preview">Vistas previas (30 s)</button>' +
-      '<button class="mode-btn' + (full ? ' active' : '') + '" data-action="discover-mode" data-mode="full">Canciones completas</button>' +
-      '</div>';
-
-    html += '<div class="discover-note">' + (full
-      ? '<strong>Canciones completas y legales</strong> del Internet Archive: material de dominio publico ' +
-        'y Creative Commons. Suena la cancion entera, sin limite de tiempo. Catalogo independiente ' +
-        '(no incluye musica comercial).'
-      : '<strong>Vistas previas de 30 segundos</strong> de canciones comerciales, cortesia de Deezer ' +
-        '(o iTunes si Deezer no responde). Para escuchar <em>canciones completas</em> de verdad, ' +
-        'cambia a la pestana «Canciones completas» o pon tus archivos en <code>music/</code>.') +
+    html += '<div class="discover-note">' +
+      '<strong>Canciones completas y legales</strong> del Internet Archive: material de dominio publico ' +
+      'y Creative Commons. Suena la cancion entera, sin limite de tiempo. ' +
+      'Para musica comercial (Milo J, Bad Bunny...) usa tus propios archivos en <code>music/</code>.' +
       '</div>';
 
     html += '<form class="discover-form" id="discover-form" autocomplete="off">' +
       '<input type="search" id="discover-input" placeholder="Artista, cancion o album..." ' +
-      'value="' + esc(state.discoverQuery) + '" aria-label="Buscar musica en linea">' +
-      (full ? '' :
-      '<select id="discover-country" aria-label="Pais de la busqueda">' +
-      DISCOVER_COUNTRIES.map(c =>
-        '<option value="' + c[0] + '"' + (c[0] === (state.discoverCountry || 'CL') ? ' selected' : '') + '>' + c[1] + '</option>').join('') +
-      '</select>') +
+      'value="' + esc(state.discoverQuery) + '" aria-label="Buscar musica completa">' +
       '<button class="btn btn-primary" type="submit">Buscar</button>' +
       '</form>';
 
     html += '<div class="chips discover-chips">' +
-      (full
-        ? ['chill', 'jazz', 'classical', 'ambient', 'blues', 'folk']
-        : ['Milo j', 'Bad Bunny', 'Feid', 'Los Bunkers', 'Xavi', 'Gepe'])
+      ['chill', 'jazz', 'classical', 'ambient', 'blues', 'folk', 'guitar', 'piano']
       .map(q => '<button class="chip" data-action="discover-quick" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
       '</div>';
 
@@ -626,7 +603,7 @@
 
     if (state.discoverLoading) {
       box.innerHTML = '<div class="discover-loading"><span class="spinner" aria-hidden="true"></span>' +
-        'Buscando música en línea…</div>';
+        'Buscando en el Internet Archive…</div>';
       return;
     }
     if (state.discoverError) {
@@ -647,25 +624,15 @@
       songListHTML(state.discover, 'discover');
   }
 
-  /** En modo "canciones completas" no hay selector de país en el formulario. */
-  function discoverCountryValue() {
-    const el = $('#discover-country');
-    return el ? el.value : 'CL';
-  }
-
-  function doDiscover(term, country) {
+    function doDiscover(term) {
     const q = (term || '').trim();
     if (!q) return;
     state.discoverQuery = q;
-    state.discoverCountry = country || 'CL';
     state.discoverLoading = true;
     state.discoverError = null;
     renderDiscoverResults();
 
-    const full = state.discoverMode === 'full';
-    const pedido = full ? LB.api.searchFull(q) : LB.api.search(q, state.discoverCountry);
-
-    pedido.then(res => {
+    LB.api.search(q).then(res => {
       const ids = D.registerRemote(res.songs);
       state.discover = ids;
       state.discoverProvider = res.provider;
@@ -673,7 +640,7 @@
       renderDiscoverResults();
       hydrateIcons($('#view'));
       showToast(ids.length
-        ? ids.length + (full ? ' canciones completas listas' : ' vistas previas listas') + ' (' + res.provider + ')'
+        ? ids.length + ' canciones completas listas (' + res.provider + ')'
         : 'Sin resultados en ' + res.provider);
     }).catch(err => {
       state.discover = [];
@@ -683,13 +650,7 @@
     });
   }
 
-  function setDiscoverMode(mode) {
-    if (state.discoverMode === mode) return;
-    state.discoverMode = mode;
-    state.discover = [];
-    state.discoverError = null;
-    render(false); // vuelve a pintar la vista con el modo nuevo
-  }
+  
 
   function viewHome() {
     const user = store.currentUser();
@@ -1257,27 +1218,46 @@
         const r = ratioFrom(e);
         setProgress(r);
         const cur = $('#p-current');
-        if (cur) cur.textContent = fmtTime(r * song.duration);
+        if (cur) cur.textContent = fmtTime(r * LB.audio.duration());
       };
-      prog.addEventListener('pointerdown', e => {
-        const song = LB.audio.currentSong() || (player.queue[player.index] ? D.songById(player.queue[player.index]) : null);
+      const seekToRatio = e => {
+        const song = LB.audio.currentSong();
         if (!song) return;
+        LB.audio.seek(ratioFrom(e) * LB.audio.duration());
+      };
+      let justDragged = 0;
+
+      prog.addEventListener('pointerdown', e => {
+        const song = LB.audio.currentSong() ||
+          (player.index >= 0 && player.queue[player.index] ? D.songById(player.queue[player.index]) : null);
+        if (!song) return;
+        e.preventDefault(); // no selecciona ni "arrastra" la página
         dragging = true;
         prog.classList.add('dragging');
-        if (prog.setPointerCapture) prog.setPointerCapture(e.pointerId);
+        try { prog.setPointerCapture(e.pointerId); } catch (err) { /* sin captura también funciona */ }
         preview(e);
       });
       prog.addEventListener('pointermove', e => { if (dragging) preview(e); });
       const finish = e => {
         if (!dragging) return;
         dragging = false;
+        justDragged = Date.now();
         prog.classList.remove('dragging');
-        const song = LB.audio.currentSong();
-        if (song) LB.audio.seek(ratioFrom(e) * song.duration);
-        else updateNowPlaying();
+        seekToRatio(e);
       };
       prog.addEventListener('pointerup', finish);
       prog.addEventListener('pointercancel', () => { dragging = false; prog.classList.remove('dragging'); });
+      // Respaldo: un clic simple también adelanta (por si el puntero no
+      // llegara a disparar pointer events en algún navegador).
+      prog.addEventListener('click', e => {
+        if (Date.now() - justDragged < 400) return; // ya se buscó al soltar
+        seekToRatio(e);
+      });
+      // Teclado: flechas mueven 5 segundos
+      prog.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); seekBy(5); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); seekBy(-5); }
+      });
     }
 
     const modal = $('#modal');
@@ -1289,7 +1269,7 @@
       const f = e.target;
       if (f.id === 'discover-form') {
         e.preventDefault();
-        doDiscover($('#discover-input').value, discoverCountryValue());
+        doDiscover($('#discover-input').value);
       }
       if (f.id === 'new-pl-form') { e.preventDefault(); doCreatePlaylist(f.getAttribute('data-song')); }
       if (f.id === 'rename-pl-form') { e.preventDefault(); doRename(f.getAttribute('data-id')); }
@@ -1394,10 +1374,9 @@
         const q = el.dataset.q || '';
         const input = $('#discover-input');
         if (input) input.value = q;
-        doDiscover(q, discoverCountryValue());
+        doDiscover(q);
         break;
       }
-      case 'discover-mode': setDiscoverMode(el.dataset.mode); break;
       case 'clear-searches': store.searches.clear(); refreshView(); break;
       case 'goto': location.hash = el.dataset.href; break;
       case 'queue-jump': {

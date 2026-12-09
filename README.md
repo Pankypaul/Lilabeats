@@ -45,40 +45,32 @@ spofiy fake/
     ├── data.js         Catálogo: artistas, álbumes, canciones y listas
     ├── store.js        Persistencia en localStorage (usuarios y datos)
     ├── auth.js         Lógica del login/registro
-    ├── api.js          Búsqueda de música en línea (Deezer / iTunes)
+    ├── api.js          Búsqueda de música completa en línea (Internet Archive)
     ├── audio.js        Motor de audio: archivos reales o sintetizador
     └── app.js          Vistas, reproductor, cola, listas y eventos
 ```
 
 ## Descubrir música en línea (API)
 
-La pestaña **Descubrir** tiene dos modos:
+La pestaña **Descubrir** busca **canciones completas y legales** en el
+**Internet Archive** (dominio público y Creative Commons):
 
-**1) Vistas previas (30 s)** — música comercial legal:
-- **Deezer (JSONP)** como proveedor principal: sin clave, sin registro, y
-  funciona incluso abriendo `index.html` con doble clic.
-- **iTunes** como respaldo: también sin clave; usa `fetch()`, así que
-  necesita que la app se abra por http (servidor local o GitHub Pages).
+- Sin clave ni registro.
+- Con JSONP, así que funciona incluso abriendo `index.html` con doble clic.
+- Cada búsqueda devuelve canciones **enteras** (no vistas previas), con su
+  título, artista, álbum, duración real y portada.
+- Las canciones se integran al catálogo al vuelo: puedes darles like,
+  añadirlas a una lista, ponerlas en la cola y abrir su página de artista
+  como cualquier otra. Los resultados son temporales (viven en la sesión).
 
-**2) Canciones completas** — música libre y entera:
-- **Internet Archive** (dominio público y Creative Commons): sin clave, sin
-  registro y también por JSONP, así que funciona con doble clic.
-- Cada búsqueda devuelve canciones **completas** (suelen durar minutos),
-  con su título, artista, álbum y portada reales.
+Para usarlo: abre la app → **Descubrir** → escribe `jazz`, `classical`,
+`blues`, `folk`, `piano`, `ambient`… (los atajos ya aparecen en pantalla).
 
-En ambos modos las canciones se integran al catálogo al vuelo: puedes darles
-like, añadirlas a una lista, ponerlas en la cola y abrir su página de artista
-como cualquier otra. Los resultados son temporales (viven en la sesión).
-
-Para usarlo: abre la app → **Descubrir** → elige el modo → escribe (por
-ejemplo "chill", "jazz" para el Archive; "Milo j" o "Bad Bunny" para vistas
-previas).
-
-> Las canciones comerciales completas (Milo J, Bad Bunny…) no están
-> disponibles legalmente por ninguna API pública: para esas usa tus propios
-> archivos en `music/`. Spotify y YouTube Music no permiten rellenar
-> reproductores ajenos, y las apps que "enlazan" audio de YouTube infringen
-> sus términos y caen por DMCA.
+> **Sobre música comercial** (Milo J, Bad Bunny…): ningún servicio la entrega
+> legal y completa por una API pública. Para esas usa tus propios archivos en
+> `music/` (ya funcionan, canciones enteras). Spotify y YouTube Music no
+> permiten rellenar reproductores ajenos, y las apps que "enlazan" audio de
+> YouTube infringen sus términos y caen por DMCA.
 
 ## Cómo se genera la música
 

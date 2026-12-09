@@ -107,6 +107,16 @@ LB.audio = (function () {
     el.addEventListener('pause', () => emit('pause', {}));
     el.addEventListener('ended', () => { emit('ended', {}); });
     el.addEventListener('error', onElError);
+    // Si se pidió una posición antes de que el archivo pudiera buscarse,
+    // se aplica en cuanto el navegador tiene rango disponible.
+    const flush = () => {
+      if (pendingSeek == null || !el) return;
+      const target = pendingSeek;
+      pendingSeek = null;
+      try { el.currentTime = target; } catch (e) { pendingSeek = target; }
+    };
+    el.addEventListener('canplay', flush);
+    el.addEventListener('seekablechanged', flush);
     return el;
   }
 
@@ -406,7 +416,22 @@ LB.audio = (function () {
     const target = clampPos(sec);
     if (mode === 'file') {
       if (el) {
-        try { el.currentTime = target; } catch (e) { pendingSeek = target; }
+        // Con archivos remotos (Archive) puede que la posición aún no sea
+        // buscable: se acota al rango disponible y, si no se puede aplicar,
+        // se guarda para cuando el navegador esté listo.
+        let seekTo = target;
+        try {
+          if (el.seekable && el.seekable.length > 0) {
+            const end = el.seekable.end(el.seekable.length - 1);
+            if (seekTo > end - 0.2) seekTo = Math.max(0, end - 0.2);
+          }
+        } catch (e) { /* sigue con el valor pedido */ }
+        try {
+          el.currentTime = seekTo;
+          if (Math.abs(el.currentTime - seekTo) > 1.5) pendingSeek = seekTo;
+        } catch (e) {
+          pendingSeek = seekTo;
+        }
       }
       emit('tick', { position: target, duration: duration(), playing: isPlaying() });
       return;

@@ -217,7 +217,7 @@ LB.data = (function () {
           title: raw.title,
           artist: arId,
           album: alId,
-          duration: 30,          // duran 30 s; el archivo real la corrige solo
+          duration: raw.duration || 30,  // duracion real; el archivo la confirma
           src: raw.src,
           artwork: raw.artwork || null,
           remote: true,
