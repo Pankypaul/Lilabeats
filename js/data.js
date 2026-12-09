@@ -23,7 +23,8 @@ LB.data = (function () {
     { id: 'ar_sable',   name: 'Sable',         genre: 'Alternativo',   colors: ['#cbd5e1', '#64748b'], listeners: 427950,  bio: 'Voz rasposa, pianos de cuarto chico y silencios incómodos.' },
     { id: 'ar_xavi',    name: 'Xavi',          genre: 'Corridos tumbados', colors: ['#d97706', '#7f1d1d'], listeners: 24100877, bio: 'Cantante mexicano de corridos tumbados, voz de la nueva escena regional.' },
     { id: 'ar_humbe',   name: 'HUMBE',         genre: 'Pop alternativo', colors: ['#e11d48', '#7c3aed'], listeners: 1840213,  bio: 'Proyecto pop/alternativo mexicano, vulnerable y muy melódico.' },
-    { id: 'ar_suelto',  name: 'Sin artista',   genre: 'Varios',       colors: ['#64748b', '#0f172a'], listeners: 0,        bio: 'Archivo suelto: dime el artista real y lo renombro en js/data.js.' }
+    { id: 'ar_suelto',  name: 'Sin artista',   genre: 'Varios',       colors: ['#64748b', '#0f172a'], listeners: 0,        bio: 'Archivo suelto: dime el artista real y lo renombro en js/data.js.' },
+    { id: 'ar_lisa',    name: 'Lisa',          genre: 'K-pop',        colors: ['#f472b6', '#fb7185'], listeners: 62000000, bio: 'Cantante tailandesa, exintegrante de BLACKPINK.' }
   ];
 
   /* ------------------------------------------------------------------ */
@@ -38,7 +39,8 @@ LB.data = (function () {
     { id: 'al_cuaderno',  title: 'Cuaderno',   artist: 'ar_sable',   year: 2023 },
     { id: 'al_xavi',      title: 'Sencillos',  artist: 'ar_xavi',    year: 2026 },
     { id: 'al_humbe',     title: 'Sencillos',  artist: 'ar_humbe',   year: 2026 },
-    { id: 'al_sueltos',   title: 'Archivos sueltos', artist: 'ar_suelto', year: 2026 }
+    { id: 'al_sueltos',   title: 'Archivos sueltos', artist: 'ar_suelto', year: 2026 },
+    { id: 'al_lisa',     title: 'Sencillos',      artist: 'ar_lisa',   year: 2026 }
   ];
 
   /* ------------------------------------------------------------------ */
@@ -75,14 +77,15 @@ LB.data = (function () {
     { id: 'so_20', title: 'Tu Casi Algo',          artist: 'ar_xavi',   album: 'al_xavi',    root: 62, bpm: 92,  scale: [0, 2, 3, 5, 7, 8, 10], pattern: '0 - 3 - 5 - 3 - 2 - 0 - - - 3 - 5 - 3 - 2 - 0 - - - 7 - 5 - 3 -', src: 'music/xavi-tu-casi-algo.webm',  duration: 205 },
     { id: 'so_21', title: 'Modo DND',              artist: 'ar_xavi',   album: 'al_xavi',    root: 57, bpm: 108, scale: [0, 2, 3, 5, 7, 8, 10], pattern: '0 0 3 5 5 3 0 - 7 5 3 0 5 - 3 - 0 0 3 5 5 3 0 - 7 5 3 0 5 - 3 -', src: 'music/xavi-modo-dnd.webm',      duration: 198 },
     { id: 'so_22', title: 'Fantasmas',             artist: 'ar_humbe',   album: 'al_humbe',   root: 65, bpm: 84,  scale: [0, 2, 4, 5, 7, 9, 11], pattern: '0 2 - 4 - 5 - 4 - 2 - 0 - - - 6 - 5 - 4 - 2 - 0 - 2 - 4 - 5 - 4', src: 'music/humbe-fantasmas.webm',    duration: 210 },
-    { id: 'so_23', title: 'Pieces',                artist: 'ar_suelto', album: 'al_sueltos', root: 60, bpm: 90,  scale: [0, 2, 4, 5, 7, 9, 10], pattern: '0 - - - 2 - - - 4 - - - 2 - - - 0 - - - - - - - 5 - - - 4 - - -', src: 'music/pieces.mp4',              duration: 186 }
+    { id: 'so_23', title: 'Pieces',                artist: 'ar_suelto', album: 'al_sueltos', root: 60, bpm: 90,  scale: [0, 2, 4, 5, 7, 9, 10], pattern: '0 - - - 2 - - - 4 - - - 2 - - - 0 - - - - - - - 5 - - - 4 - - -', src: 'music/pieces.mp4',              duration: 186 },
+    { id: 'so_24', title: 'Sawadika',              artist: 'ar_lisa',   album: 'al_lisa',    root: 62, bpm: 98,  scale: [0, 2, 3, 5, 7, 8, 10], pattern: '0 2 3 2 0 - 2 - 3 2 0 - - - 5 3 2 0 2 - 3 - 0 2 3 2 0 - 2 - 3 2', src: 'music/sawadika-lisa.mp3',      duration: 198 }
   ];
 
   /* ------------------------------------------------------------------ */
   /* Listas de reproducción curadas                                     */
   /* ------------------------------------------------------------------ */
   const playlists = [
-    { id: 'pl_mimusica', title: 'Mi música',              curator: 'Tú',      colors: ['#d97706', '#7f1d1d'], songs: ['so_21', 'so_19', 'so_20', 'so_22', 'so_23'] },
+    { id: 'pl_mimusica', title: 'Mi música',              curator: 'Tú',      colors: ['#d97706', '#7f1d1d'], songs: ['so_21', 'so_19', 'so_20', 'so_22', 'so_23', 'so_24'] },
     { id: 'pl_radial',   title: 'Lila Beats Radial',      curator: 'LilaBeats', colors: ['#a855f7', '#3b82f6'], songs: ['so_01', 'so_05', 'so_15', 'so_09', 'so_11', 'so_06', 'so_03', 'so_14'] },
     { id: 'pl_enfoque',  title: 'Foco Profundo',          curator: 'LilaBeats', colors: ['#0ea5e9', '#6366f1'], songs: ['so_13', 'so_02', 'so_17', 'so_08', 'so_04', 'so_12', 'so_16'] },
     { id: 'pl_clasicos', title: 'Clásicos de Escritorio', curator: 'LilaBeats', colors: ['#f59e0b', '#ef4444'], songs: ['so_03', 'so_07', 'so_14', 'so_10', 'so_12', 'so_16', 'so_18'] },
@@ -91,7 +94,7 @@ LB.data = (function () {
     { id: 'pl_nuevos',   title: 'Lanzamientos para ti',   curator: 'LilaBeats', colors: ['#818cf8', '#f472b6'], songs: ['so_05', 'so_09', 'so_11', 'so_14', 'so_17', 'so_02'] }
   ];
 
-  const genres = ['Electrónica', 'Ambient', 'Indie', 'Lo-fi', 'Sintético', 'Alternativo', 'Corridos tumbados', 'Pop alternativo'];
+  const genres = ['Electrónica', 'Ambient', 'Indie', 'Lo-fi', 'Sintético', 'Alternativo', 'Corridos tumbados', 'Pop alternativo', 'K-pop'];
 
   /* ------------------------------------------------------------------ */
   /* Índices y consultas                                                */
