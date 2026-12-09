@@ -806,8 +806,12 @@
     return { name: name, param: parts[1] || null };
   }
 
+  let lastRouteName = null;
+
   function render(keepScroll) {
     const route = parseHash();
+    const viewChanged = route.name !== lastRouteName;
+    lastRouteName = route.name;
     state.route = route;
 
     const searchBox = $('#topbar-search');
@@ -839,7 +843,9 @@
     updateNowPlaying();
 
     const view = $('#view');
-    const scrollTop = keepScroll ? view.scrollTop : 0;
+    // Solo se vuelve al inicio cuando cambia de vistas; al escribir en el
+    // buscador (misma vista) se conserva la posición del scroll.
+    const scrollTop = (keepScroll || !viewChanged) ? view.scrollTop : 0;
     switch (route.name) {
       case 'home': view.innerHTML = viewHome(); break;
       case 'search': view.innerHTML = viewSearch(); break;
