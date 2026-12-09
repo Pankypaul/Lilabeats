@@ -129,7 +129,12 @@
     discoverQuery: '',
     discoverProvider: null,
     discoverLoading: false,
-    discoverError: null
+    discoverError: null,
+    ytQuery: '',
+    ytResults: [],
+    ytLoading: false,
+    ytError: null,
+    ytProvider: null
   };
 
   const player = {
@@ -377,6 +382,39 @@
   }
 
   function updateNowPlaying() {
+    // Modo YouTube: el reproductor oficial lleva su propia barra
+    if (LB.yt.isActive()) {
+      const ytSong = LB.yt.current();
+      if (ytSong) {
+        const cover = $('#p-cover');
+        const titleEl = $('#p-title');
+        const artistEl = $('#p-artist');
+        const likeBtn = $('#p-like');
+        const totalEl = $('#p-total');
+        const ytArtist = D.artistById(ytSong.artist);
+        if (cover) {
+          const c = ytArtist ? ytArtist.colors : ['#3b3b4f', '#1b1b26'];
+          cover.style.setProperty('--c1', c[0]);
+          cover.style.setProperty('--c2', c[1]);
+          if (ytSong.artwork) cover.style.backgroundImage = 'url(' + ytSong.artwork + ')';
+          cover.setAttribute('data-letter', initials(ytSong.title));
+        }
+        if (titleEl) titleEl.textContent = ytSong.title;
+        if (artistEl) {
+          artistEl.textContent = ytSong.artistName + ' · YouTube';
+          if (ytArtist) artistEl.setAttribute('href', '#/artist/' + ytArtist.id);
+        }
+        if (likeBtn) {
+          likeBtn.classList.toggle('liked', store.likes.has(ytSong.id));
+          likeBtn.setAttribute('data-id', ytSong.id);
+        }
+        if (totalEl) totalEl.textContent = fmtTime(ytSong.duration);
+        setPlayIcon(LB.yt.isPlaying());
+        const credit = $('.yt-credit');
+        if (credit) credit.hidden = false;
+        return;
+      }
+    }
     const audioSong = LB.audio.currentSong();
     const fallbackId = player.index >= 0 ? player.queue[player.index] : null;
     const song = audioSong || (fallbackId ? D.songById(fallbackId) : null);
@@ -565,7 +603,131 @@
       '</div></div>';
   }
 
-  function view404() {
+  /* ---------------- YouTube (API oficial) ---------------- */
+
+  function viewYouTube() {
+    let html = '<h1 class="greeting">YouTube</h1>';
+
+    if (!LB.yt.hasKey()) {
+      html += '<div class="yt-setup">' +
+        '<h2>Conecta tu clave de YouTube</h2>' +
+        '<p>La app busca canciones con la <strong>API oficial de YouTube</strong> y las reproduce con el ' +
+        '<strong>reproductor oficial</strong>, siempre visible y con sus controles. La música sigue siendo de ' +
+        'YouTube: la app solo la organiza. Nada se descarga ni se reemite.</p>' +
+        '<ol class="yt-steps">' +
+        '<li>Entra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a> ' +
+        '(con tu cuenta de Google) y pulsa <em>Habilitar</em>.</li>' +
+        '<li>Ve a <em>Credenciales</em> → <em>Crear credenciales</em> → <em>Clave de API</em> y cópiala.</li>' +
+        '<li>Pégala aquí abajo y guarda. Se guarda <strong>solo en este navegador</strong>.</li>' +
+        '</ol>' +
+        '<form class="yt-key-form" id="yt-key-form">' +
+        '<input type="text" id="yt-key-input" placeholder="AIza... (tu clave de API)" autocomplete="off" aria-label="Clave de API de YouTube">' +
+        '<button class="btn btn-primary" type="submit">Guardar clave</button>' +
+        '</form>' +
+        '<p class="yt-note">La clave es gratuita (cuota diaria de unas 100 búsquedas). Si algún día quieres ' +
+        'quitarla, borra los datos del navegador o usa el botón «Quitar clave» que aparecerá arriba.</p>' +
+        '</div>';
+      return html;
+    }
+
+    html += '<div class="yt-head">' +
+      '<p class="yt-note">Busca con la API oficial y reproduce con el reproductor de YouTube (visible, con su ' +
+      'marca y controles). La app no guarda ni redistribuye la música.</p>' +
+      '<button class="link-btn" data-action="yt-clear-key">Quitar clave</button>' +
+      '</div>';
+
+    html += '<form class="discover-form" id="yt-form" autocomplete="off">' +
+      '<input type="search" id="yt-input" placeholder="Canción o artista..." ' +
+      'value="' + esc(state.ytQuery) + '" aria-label="Buscar en YouTube">' +
+      '<button class="btn btn-primary" type="submit">Buscar</button>' +
+      '</form>';
+
+    html += '<div class="chips discover-chips">' +
+      ['Lisa', 'Milo j', 'Bad Bunny', 'Feid', 'Los Bunkers', 'Gepe', 'jazz']
+      .map(q => '<button class="chip" data-action="yt-quick" data-q="' + esc(q) + '">' + esc(q) + '</button>').join('') +
+      '</div>';
+
+    html += '<div id="yt-results"></div>';
+    return html;
+  }
+
+  function renderYtResults() {
+    const box = $('#yt-results');
+    if (!box) return;
+
+    if (state.ytLoading) {
+      box.innerHTML = '<div class="discover-loading"><span class="spinner" aria-hidden="true"></span>' +
+        'Buscando en YouTube…</div>';
+      return;
+    }
+    if (state.ytError) {
+      box.innerHTML = '<div class="discover-error"><strong>No se pudo buscar.</strong><br>' +
+        esc(state.ytError) + '<br><span class="muted">Revisa que la clave sea correcta y que la API de ' +
+        'YouTube esté habilitada en tu proyecto de Google Cloud.</span></div>';
+      return;
+    }
+    if (!state.ytResults.length) {
+      box.innerHTML = '<div class="empty-state"><h3>Busca en YouTube</h3>' +
+        '<p>Escribe una canción o artista: te traigo el video oficial para reproducirlo aquí.</p></div>';
+      return;
+    }
+
+    let html = '<div class="section-head"><h2>' + state.ytResults.length + ' videos' +
+      (state.ytProvider ? ' · ' + esc(state.ytProvider) : '') + '</h2></div>';
+
+    html += '<div class="songlist">' + state.ytResults.map((s, i) => {
+      const isCur = LB.yt.isActive() && LB.yt.getIndex() === i && LB.yt.getQueue().length === state.ytResults.length;
+      return '<div class="song-row' + (isCur ? ' playing' : '') + '" data-action="yt-play" data-index="' + i + '">' +
+        '<div class="sr-index"><span class="sr-index-text">' + (i + 1) + '</span><span class="sr-play"></span></div>' +
+        '<div class="sr-main">' +
+        coverHTML(D.artistById(s.artist) ? D.artistById(s.artist).colors : null, s.title, 'xs', null, s.artwork) +
+        '<div class="sr-text"><span class="sr-title">' + esc(s.title) + '</span>' +
+        '<span class="sr-sub"><a href="#/artist/' + s.artist + '">' + esc(s.artistName) + '</a></span></div>' +
+        '</div>' +
+        '<div class="sr-album">' + esc(s.albumName) + '</div>' +
+        '<button class="icon-btn" data-action="toggle-like" data-id="' + s.id + '" title="Guardar" aria-label="Me gusta">' + icons.heart + '</button>' +
+        '<div class="sr-dur">' + fmtTime(s.duration) + '</div>' +
+        '<button class="icon-btn" data-action="yt-open" data-index="' + i + '" title="Abrir en YouTube" aria-label="Abrir en YouTube">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>' +
+        '</button>' +
+        '</div>';
+    }).join('') + '</div>';
+
+    box.innerHTML = html;
+  }
+
+  function doYtSearch(term) {
+    const q = (term || '').trim();
+    if (!q) return;
+    state.ytQuery = q;
+    state.ytLoading = true;
+    state.ytError = null;
+    renderYtResults();
+
+    LB.yt.search(q, 15).then(res => {
+      const ids = D.registerRemote(res.songs);
+      state.ytResults = ids;
+      state.ytProvider = res.provider;
+      state.ytLoading = false;
+      renderYtResults();
+      hydrateIcons($('#yt-results'));
+      showToast(ids.length ? ids.length + ' videos encontrados' : 'Sin resultados en YouTube');
+    }).catch(err => {
+      state.ytResults = [];
+      state.ytLoading = false;
+      state.ytError = (err && err.message) || 'Error desconocido';
+      renderYtResults();
+    });
+  }
+
+  function playYoutubeAt(i) {
+    const songs = state.ytResults.map(id => D.songById(id)).filter(Boolean);
+    if (!songs.length || i < 0 || i >= songs.length) return;
+    if (LB.audio.currentSong()) LB.audio.stop();   // silencia el motor local
+    LB.yt.playList(songs, i);
+  }
+
+function view404() {
     return '<div class="empty-state"><h3>No encontramos esa página</h3>' +
       '<p>Puede que el enlace haya cambiado de lugar.</p>' +
       '<a class="btn btn-primary" href="#/home">Ir al inicio</a></div>';
@@ -884,7 +1046,7 @@
      Render y navegación
      ============================================================ */
 
-  const NAV_MAP = { home: 'home', search: 'search', discover: 'discover', library: 'library', playlist: 'library', liked: 'library', artist: 'library', album: 'library' };
+  const NAV_MAP = { home: 'home', search: 'search', discover: 'discover', youtube: 'youtube', library: 'library', playlist: 'library', liked: 'library', artist: 'library', album: 'library' };
 
   function parseHash() {
     const raw = (location.hash || '').replace(/^#\/?/, '');
@@ -892,7 +1054,7 @@
       try { return decodeURIComponent(p); } catch (e) { return p; }
     });
     if (!parts.length) return { name: 'home', param: null };
-    const known = ['home', 'search', 'discover', 'library', 'playlist', 'liked', 'artist', 'album'];
+    const known = ['home', 'search', 'discover', 'youtube', 'library', 'playlist', 'liked', 'artist', 'album'];
     const name = known.indexOf(parts[0]) !== -1 ? parts[0] : '404';
     return { name: name, param: parts[1] || null };
   }
@@ -941,6 +1103,7 @@
       case 'home': view.innerHTML = viewHome(); break;
       case 'search': view.innerHTML = viewSearch(); break;
       case 'discover': view.innerHTML = viewDiscover(); renderDiscoverResults(); break;
+      case 'youtube': view.innerHTML = viewYouTube(); renderYtResults(); break;
       case 'library': view.innerHTML = viewLibrary(); break;
       case 'playlist': view.innerHTML = viewPlaylistView(route.param); break;
       case 'liked': view.innerHTML = viewLiked(); break;
@@ -1267,6 +1430,20 @@
 
     document.addEventListener('submit', e => {
       const f = e.target;
+      if (f.id === 'yt-key-form') {
+        e.preventDefault();
+        const k = $('#yt-key-input') ? $('#yt-key-input').value.trim() : '';
+        if (k.length < 10) { showToast('Pega una clave válida de API'); return; }
+        LB.yt.setKey(k);
+        render(false);
+        showToast('Clave guardada. ¡Ya puedes buscar!');
+        return;
+      }
+      if (f.id === 'yt-form') {
+        e.preventDefault();
+        doYtSearch($('#yt-input') ? $('#yt-input').value : '');
+        return;
+      }
       if (f.id === 'discover-form') {
         e.preventDefault();
         doDiscover($('#discover-input').value);
@@ -1417,9 +1594,9 @@
         break;
       }
       case 'shuffle': toggleShuffle(); break;
-      case 'prev': prev(); break;
-      case 'next': next(false); break;
-      case 'playpause': togglePlay(); break;
+      case 'prev': LB.yt.isActive() ? LB.yt.prev() : prev(); break;
+      case 'next': LB.yt.isActive() ? LB.yt.next(false) : next(false); break;
+      case 'playpause': LB.yt.isActive() ? LB.yt.toggle() : togglePlay(); break;
       case 'repeat': cycleRepeat(); break;
       case 'user-menu': {
         const menu = $('#user-menu');
@@ -1429,6 +1606,27 @@
       case 'go-library': location.hash = '#/library'; break;
       case 'go-liked': location.hash = '#/liked'; break;
       case 'logout': store.session.clear(); location.href = 'index.html'; break;
+      case 'yt-play': playYoutubeAt(+el.dataset.index); break;
+      case 'yt-open': {
+        const s = state.ytResults[+el.dataset.index];
+        if (s && s.youtube) window.open('https://www.youtube.com/watch?v=' + s.youtube, '_blank', 'noopener');
+        break;
+      }
+      case 'yt-quick': {
+        const q = el.dataset.q || '';
+        const input = $('#yt-input');
+        if (input) input.value = q;
+        doYtSearch(q);
+        break;
+      }
+      case 'yt-clear-key': {
+        LB.yt.clearKey();
+        LB.yt.stop();
+        state.ytResults = [];
+        render(false);
+        showToast('Clave de YouTube eliminada');
+        break;
+      }
       case 'close-modal': closeModal(); break;
       default: break;
     }
@@ -1528,6 +1726,24 @@
     LB.audio.on('pause', function () { setPlayIcon(false); updateNowPlaying(); });
     LB.audio.on('ended', function () { next(true); });
     LB.audio.on('stop', function () { setPlayIcon(false); });
+
+    /* --- Eventos del reproductor de YouTube --- */
+    LB.yt.on('play', function (d) {
+      if (d.song) store.recents.push(d.song.id, 'youtube');
+      updateNowPlaying();
+      refreshView();
+    });
+    LB.yt.on('playing', function () { setPlayIcon(true); updateNowPlaying(); });
+    LB.yt.on('paused', function () { setPlayIcon(false); updateNowPlaying(); });
+    LB.yt.on('ended', function () { LB.yt.next(true); });
+    LB.yt.on('stop', function () {
+      const credit = $('.yt-credit');
+      if (credit) credit.hidden = true;
+      setPlayIcon(false);
+      updateNowPlaying();
+      refreshView();
+    });
+    LB.yt.on('error', function () { showToast('YouTube no pudo reproducir este video'); });
     LB.audio.on('error', function (d) {
       showToast(d && d.message ? d.message : 'No se pudo cargar el audio');
     });
