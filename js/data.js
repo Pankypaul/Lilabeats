@@ -189,7 +189,9 @@ LB.data = (function () {
     list = list || [];
     const ids = [];
     list.forEach(raw => {
-      if (!raw || !raw.src) return;
+      // se aceptan tanto las canciones con archivo (src) como los videos
+      // de YouTube (youtube)
+      if (!raw || (!raw.src && !raw.youtube)) return;
 
       const arId = slugId('ar_r_', raw.artistName);
       if (!artistIndex[arId]) {

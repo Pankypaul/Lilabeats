@@ -206,7 +206,7 @@ LB.yt = (function () {
   return {
     getKey, setKey, clearKey, hasKey,
     search, playList, playAt, toggle, next, prev, stop,
-    current, isActive, getQueue, getIndex,
+    current, isActive, isPlaying, getQueue, getIndex,
     on
   };
 })();

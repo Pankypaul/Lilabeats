@@ -213,6 +213,7 @@
      ============================================================ */
 
   function playFromContext(songId, ctx) {
+    if (LB.yt.isActive()) LB.yt.stop();   // pasa del video al motor local
     let list = resolveSongs(ctx);
     if (list.indexOf(songId) === -1) list = [songId].concat(list);
     player.queue = list;

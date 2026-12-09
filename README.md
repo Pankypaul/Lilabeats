@@ -50,6 +50,27 @@ spofiy fake/
     └── app.js          Vistas, reproductor, cola, listas y eventos
 ```
 
+## YouTube (API oficial) — cómo se usa legalmente
+
+La pestaña **YouTube** busca canciones con la **API oficial de YouTube** y las
+reproduce con el **reproductor oficial**, siempre visible y con sus controles
+y su marca. Reglas que la app respeta a propósito:
+
+- ❌ No se oculta el video ni se "solo audio": el reproductor se ve completo.
+- ❌ No se descarga, no se cachea y no se reemite el audio.
+- ❌ No se quita la marca de YouTube (aparece el crédito "Reproducido por
+  YouTube" mientras suena).
+- ✅ La app solo **organiza**: busca, muestra metadatos (título, canal,
+  miniatura, duración) y arma la cola.
+
+Para activarla necesitas una clave gratuita de Google Cloud (la app te guía
+en pantalla): habilitar *YouTube Data API v3* → Crear credenciales → Clave de
+API. Se guarda solo en tu navegador, con botón para quitarla. La cuota
+gratuita da unas 100 búsquedas al día.
+
+Límites honestos: hace falta internet, pueden aparecer anuncios de YouTube y
+al cerrar la pestaña se detiene (no hay música en segundo plano).
+
 ## Descubrir música en línea (API)
 
 La pestaña **Descubrir** busca **canciones completas y legales** en el
