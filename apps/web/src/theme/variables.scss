@@ -1,0 +1,81 @@
+/**
+ * Ionic theme variables (dark, Spotify-like).
+ * Keep these aligned with src/styles.scss app-level tokens.
+ */
+:root {
+  --ion-color-primary: #7c5cff;
+  --ion-color-primary-rgb: 124, 92, 255;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #6d51e0;
+  --ion-color-primary-tint: #896cff;
+
+  --ion-color-secondary: #38bdf8;
+  --ion-color-secondary-rgb: 56, 189, 248;
+  --ion-color-secondary-contrast: #071018;
+  --ion-color-secondary-contrast-rgb: 7, 16, 24;
+  --ion-color-secondary-shade: #31a6da;
+  --ion-color-secondary-tint: #4cc4f9;
+
+  --ion-color-tertiary: #a78bfa;
+  --ion-color-tertiary-rgb: 167, 139, 250;
+  --ion-color-tertiary-contrast: #0b0b0f;
+  --ion-color-tertiary-contrast-rgb: 11, 11, 15;
+  --ion-color-tertiary-shade: #937adc;
+  --ion-color-tertiary-tint: #b097fb;
+
+  --ion-color-success: #34d399;
+  --ion-color-success-rgb: 52, 211, 153;
+  --ion-color-success-contrast: #062016;
+  --ion-color-success-contrast-rgb: 6, 32, 22;
+  --ion-color-success-shade: #2eba87;
+  --ion-color-success-tint: #48d8a3;
+
+  --ion-color-warning: #fbbf24;
+  --ion-color-warning-rgb: 251, 191, 36;
+  --ion-color-warning-contrast: #1a1405;
+  --ion-color-warning-contrast-rgb: 26, 20, 5;
+  --ion-color-warning-shade: #dda820;
+  --ion-color-warning-tint: #fbc53a;
+
+  --ion-color-danger: #f87171;
+  --ion-color-danger-rgb: 248, 113, 113;
+  --ion-color-danger-contrast: #1a0a0a;
+  --ion-color-danger-contrast-rgb: 26, 10, 10;
+  --ion-color-danger-shade: #da6363;
+  --ion-color-danger-tint: #f97f7f;
+
+  --ion-color-dark: #0b0b0f;
+  --ion-color-dark-rgb: 11, 11, 15;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0a0a0d;
+  --ion-color-dark-tint: #232327;
+
+  --ion-color-medium: #8b8b9a;
+  --ion-color-medium-rgb: 139, 139, 154;
+  --ion-color-medium-contrast: #0b0b0f;
+  --ion-color-medium-contrast-rgb: 11, 11, 15;
+  --ion-color-medium-shade: #7a7a88;
+  --ion-color-medium-tint: #9797a4;
+
+  --ion-color-light: #f4f4f8;
+  --ion-color-light-rgb: 244, 244, 248;
+  --ion-color-light-contrast: #0b0b0f;
+  --ion-color-light-contrast-rgb: 11, 11, 15;
+  --ion-color-light-shade: #d7d7da;
+  --ion-color-light-tint: #f5f5f9;
+
+  --ion-background-color: #0b0b0f;
+  --ion-background-color-rgb: 11, 11, 15;
+  --ion-text-color: #f4f4f8;
+  --ion-text-color-rgb: 244, 244, 248;
+  --ion-toolbar-background: #12121a;
+  --ion-item-background: #16161f;
+  --ion-card-background: #16161f;
+  --ion-tab-bar-background: #0f0f15;
+  --ion-tab-bar-color: #8b8b9a;
+  --ion-tab-bar-color-selected: #f4f4f8;
+  --ion-border-color: #262633;
+  --ion-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}

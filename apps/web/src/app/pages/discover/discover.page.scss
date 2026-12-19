@@ -1,0 +1,25 @@
+.brand-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.brand-title span {
+  color: #a78bfa;
+}
+
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.results-heading .section-title {
+  margin-bottom: 8px;
+}
+
+.error-note {
+  display: block;
+  padding: 8px 2px 14px;
+}

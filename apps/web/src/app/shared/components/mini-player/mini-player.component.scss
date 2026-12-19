@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.mini-player {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(56px + env(safe-area-inset-bottom)); /* above Ionic tab bar */
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 72px;
+  padding: 6px 12px;
+  background: #181820;
+  border-top: 1px solid #2a2a38;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mini-video {
+  width: 112px;
+  height: 63px;
+  flex: 0 0 112px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #000;
+}
+
+.mini-video ::ng-deep iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  display: block;
+}
+
+.mini-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.mini-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #2a2a36;
+  flex: 0 0 44px;
+}
+
+.mini-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mini-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #f4f4f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-channel {
+  font-size: 0.74rem;
+  color: #9a9ab0;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.flip-x {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 600px) {
+  .mini-video {
+    width: 84px;
+    flex-basis: 84px;
+    height: 50px;
+  }
+  .mini-thumb {
+    display: none;
+  }
+}

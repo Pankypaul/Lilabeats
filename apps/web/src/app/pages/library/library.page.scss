@@ -1,0 +1,77 @@
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.results-heading .section-title {
+  margin: 0 0 10px;
+}
+
+.error-note {
+  display: block;
+  padding: 10px 2px 0;
+}
+
+.loading-row {
+  padding: 24px;
+  text-align: center;
+  color: #9a9ab0;
+}
+
+.playlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playlist-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.playlist-card:hover {
+  border-color: #3b3b52;
+}
+
+.playlist-art {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  color: #c9bfff;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.35), rgba(56, 189, 248, 0.25));
+}
+
+.playlist-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.playlist-meta h4 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  color: #f4f4f8;
+}
+
+.playlist-meta p {
+  margin: 0;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playlist-meta .small {
+  font-size: 0.76rem;
+  margin-top: 4px;
+}

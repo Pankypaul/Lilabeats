@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  color: #9a9ab0;
+}
+
+.empty-state {
+  padding: 32px 20px;
+  text-align: center;
+  color: #9a9ab0;
+  border: 1px dashed #262633;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-state .empty-icon {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 8px;
+  color: #5b5b70;
+}
+
+.empty-state h3 {
+  margin: 0 0 6px;
+  color: #f4f4f8;
+  font-size: 1rem;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #16161f;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  min-width: 0;
+}
+
+.track-row:hover,
+.track-row.active {
+  background: #1e1e2a;
+  border-color: #34344a;
+}
+
+.track-row.active {
+  border-color: #7c5cff;
+}
+
+.track-row .thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #2a2a36;
+  flex: 0 0 56px;
+}
+
+.track-row .thumb.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9a9ab0;
+  font-size: 1.3rem;
+}
+
+.track-row .meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.track-row .title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f4f4f8;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-row .subtitle {
+  font-size: 0.8rem;
+  color: #9a9ab0;
+  margin: 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.playing-tag {
+  color: #a78bfa;
+  font-weight: 600;
+}
+
+.track-row .actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.track-row .actions ion-button {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  margin: 0;
+  height: 34px;
+}
+
+@media (max-width: 600px) {
+  .track-row .thumb {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+}

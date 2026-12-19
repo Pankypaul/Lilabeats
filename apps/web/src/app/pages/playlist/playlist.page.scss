@@ -1,0 +1,68 @@
+.loading-row {
+  padding: 28px;
+  text-align: center;
+  color: #9a9ab0;
+}
+
+.error-note {
+  display: block;
+  padding: 8px 2px 14px;
+}
+
+.playlist-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  margin-top: 8px;
+}
+
+.hero-art {
+  width: 92px;
+  height: 92px;
+  border-radius: 16px;
+  flex: 0 0 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  color: #c9bfff;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.45), rgba(56, 189, 248, 0.25));
+}
+
+.hero-meta {
+  min-width: 0;
+}
+
+.hero-meta h2 {
+  margin: 8px 0 4px;
+  font-size: 1.35rem;
+}
+
+.hero-meta p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.hero-meta .small {
+  font-size: 0.78rem;
+  margin-top: 6px;
+}
+
+.rename-item {
+  --background: #16161f;
+  border-radius: 12px;
+  margin-top: 14px;
+  padding: 4px 10px;
+}
+
+.add-row {
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-hint {
+  font-size: 0.78rem;
+}

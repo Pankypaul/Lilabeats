@@ -1,0 +1,76 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Perfil</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="danger" aria-label="Cerrar sesión" (click)="logout()">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-shell">
+    <div *ngIf="loading" class="loading-row">
+      <ion-spinner name="dots"></ion-spinner>
+      <span>Cargando perfil…</span>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <div class="profile-hero surface-card">
+        <ion-avatar class="avatar">
+          <div class="avatar-fallback">{{ initials }}</div>
+        </ion-avatar>
+        <div class="hero-text">
+          <h2>{{ displayName || 'Tu perfil' }}</h2>
+          <p class="muted">{{ email }}</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat surface-card">
+          <span class="stat-number">{{ favoritesCount }}</span>
+          <span class="stat-label">Favoritos</span>
+        </div>
+        <div class="stat surface-card">
+          <span class="stat-number">{{ historyCount }}</span>
+          <span class="stat-label">Reproducciones</span>
+        </div>
+        <div class="stat surface-card">
+          <span class="stat-number">{{ genresCount }}</span>
+          <span class="stat-label">Géneros</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">Editar perfil</h3>
+
+      <ion-item lines="full" class="field">
+        <ion-label position="stacked">Nombre visible</ion-label>
+        <ion-input [(ngModel)]="displayName" placeholder="Tu nombre"></ion-input>
+      </ion-item>
+
+      <ion-item lines="full" class="field">
+        <ion-label position="stacked">Biografía</ion-label>
+        <ion-textarea [(ngModel)]="bio" [rows]="3" placeholder="Cuéntanos qué música te gusta"></ion-textarea>
+      </ion-item>
+
+      <ion-item lines="none" class="field">
+        <ion-label position="stacked">Géneros favoritos</ion-label>
+        <ion-input [(ngModel)]="favoriteGenres" placeholder="Jazz, Lo-fi, Indie…"></ion-input>
+      </ion-item>
+
+      <ion-note *ngIf="error" color="danger" class="form-note">{{ error }}</ion-note>
+      <ion-note *ngIf="notice && !error" color="success" class="form-note">{{ notice }}</ion-note>
+
+      <ion-button expand="block" color="primary" class="save-btn" [disabled]="saving" (click)="save()">
+        <ion-spinner *ngIf="saving" slot="start" name="dots"></ion-spinner>
+        Guardar cambios
+      </ion-button>
+
+      <ion-button expand="block" fill="outline" color="danger" class="logout-btn" (click)="logout()">
+        <ion-icon slot="start" name="log-out-outline"></ion-icon>
+        Cerrar sesión
+      </ion-button>
+    </ng-container>
+  </div>
+</ion-content>

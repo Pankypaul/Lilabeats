@@ -1,0 +1,19 @@
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.results-heading .section-title {
+  margin-bottom: 6px;
+}
+
+.error-note {
+  display: block;
+  padding: 12px 2px 0;
+}
+
+ion-searchbar {
+  margin-bottom: 8px;
+}

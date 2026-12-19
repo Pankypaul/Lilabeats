@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+ion-tabs {
+  --background: #0b0b0f;
+}
+
+ion-tab-bar {
+  --background: #0f0f15;
+  --color: #8b8b9a;
+  --color-selected: #f4f4f8;
+  border-top: 1px solid #262633;
+  height: 56px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+ion-tab-button {
+  --color-selected: #c9bfff;
+  font-size: 0.72rem;
+}
+
+app-mini-player {
+  position: relative;
+  z-index: 40;
+}

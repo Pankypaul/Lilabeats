@@ -1,0 +1,313 @@
+/* Global styles + dark Spotify-like theme tokens.
+ * Ionic core CSS is imported by @ionic/angular in the Angular build; we define
+ * app-level look-and-feel here.
+ */
+
+:root {
+  --app-bg: #0b0b0f;
+  --app-bg-elevated: #14141b;
+  --app-bg-elevated-2: #1b1b25;
+  --app-surface: #16161f;
+  --app-surface-hover: #1e1e2a;
+  --app-border: #262633;
+  --app-text: #f4f4f8;
+  --app-text-muted: #9a9ab0;
+  --app-accent: #7c5cff;
+  --app-accent-2: #38bdf8;
+  --app-accent-soft: rgba(124, 92, 255, 0.16);
+  --app-danger: #f87171;
+  --app-radius: 14px;
+  --app-radius-sm: 10px;
+  --app-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --player-height: 0px; /* updated at runtime when mini-player is visible */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--app-accent-2);
+}
+
+/* Ionic overrides for the dark look */
+ion-content {
+  --background: var(--app-bg);
+}
+
+ion-toolbar {
+  --background: #12121a;
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+}
+
+ion-item {
+  --background: transparent;
+  --color: var(--app-text);
+  --border-color: var(--app-border);
+  --inner-border-width: 0;
+}
+
+ion-list {
+  background: transparent;
+  padding: 0;
+}
+
+ion-searchbar {
+  --background: #1a1a24;
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+  --icon-color: var(--app-text-muted);
+  --border-radius: 12px;
+  --box-shadow: none;
+}
+
+ion-segment {
+  --background: #16161f;
+}
+
+ion-segment-button {
+  --color: var(--app-text-muted);
+  --color-checked: var(--app-text);
+  --indicator-color: var(--app-accent);
+  min-height: 36px;
+}
+
+ion-button {
+  text-transform: none;
+  --border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+ion-input,
+ion-textarea {
+  --color: var(--app-text);
+  --placeholder-color: var(--app-text-muted);
+}
+
+ion-modal {
+  --background: #12121a;
+  --height: auto;
+}
+
+.page-shell {
+  padding: 16px;
+  padding-bottom: calc(16px + var(--player-height) + env(safe-area-inset-bottom));
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 8px 0 12px;
+  letter-spacing: -0.01em;
+}
+
+.section-subtitle {
+  color: var(--app-text-muted);
+  margin: -4px 0 16px;
+  font-size: 0.92rem;
+}
+
+.surface-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
+}
+
+.muted {
+  color: var(--app-text-muted);
+}
+
+.empty-state {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--app-text-muted);
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-state .empty-icon {
+  font-size: 2.4rem;
+  margin-bottom: 8px;
+  display: block;
+  color: #5b5b70;
+}
+
+.empty-state h3 {
+  margin: 0 0 6px;
+  color: var(--app-text);
+  font-size: 1rem;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* Track row (shared pattern) */
+.track-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  background: var(--app-surface);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  min-width: 0;
+}
+
+.track-row:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-border);
+}
+
+.track-row .thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #2a2a36;
+  flex: 0 0 56px;
+}
+
+.track-row .thumb.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-muted);
+  font-size: 1.3rem;
+}
+
+.track-row .meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.track-row .title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--app-text);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-row .subtitle {
+  font-size: 0.8rem;
+  color: var(--app-text-muted);
+  margin: 3px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-row .actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.track-row .actions ion-button {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  margin: 0;
+  height: 34px;
+}
+
+/* chips */
+.mood-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mood-chips::-webkit-scrollbar {
+  height: 4px;
+}
+.mood-chips::-webkit-scrollbar-thumb {
+  background: #333344;
+  border-radius: 4px;
+}
+
+.mood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mood-chip:hover {
+  background: var(--app-surface-hover);
+}
+
+.mood-chip.active {
+  background: var(--app-accent-soft);
+  border-color: var(--app-accent);
+  color: #d7cdff;
+}
+
+.track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loading-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px;
+  color: var(--app-text-muted);
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    padding: 12px;
+    padding-bottom: calc(12px + var(--player-height) + env(safe-area-inset-bottom));
+  }
+  .track-row .thumb {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+  .track-row .actions .hide-mobile {
+    display: none;
+  }
+}

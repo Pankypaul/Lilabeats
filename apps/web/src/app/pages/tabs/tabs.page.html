@@ -1,0 +1,27 @@
+<ion-tabs>
+  <ion-router-outlet></ion-router-outlet>
+
+  <app-mini-player></app-mini-player>
+
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="discover" href="/tabs/discover">
+      <ion-icon name="home-outline"></ion-icon>
+      <ion-label>Descubrir</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="search" href="/tabs/search">
+      <ion-icon name="search-outline"></ion-icon>
+      <ion-label>Buscar</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="library" href="/tabs/library">
+      <ion-icon name="library-outline"></ion-icon>
+      <ion-label>Biblioteca</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="profile" href="/tabs/profile">
+      <ion-icon name="person-outline"></ion-icon>
+      <ion-label>Perfil</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

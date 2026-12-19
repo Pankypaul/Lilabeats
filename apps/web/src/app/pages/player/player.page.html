@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/discover"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Reproductor</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="page-shell player-shell">
+    <ng-container *ngIf="track as current; else noTrack">
+      <!-- IMPORTANT: this iframe stays visible with official YouTube controls. -->
+      <div class="video-frame">
+        <div [id]="elementId" class="youtube-mount" aria-label="Reproductor de YouTube con controles visibles"></div>
+      </div>
+
+      <div class="now-playing surface-card">
+        <img *ngIf="current.thumbnail" [src]="current.thumbnail" [alt]="current.title" class="cover" referrerpolicy="strict-origin-when-cross-origin">
+        <div class="now-meta">
+          <h2>{{ current.title }}</h2>
+          <p class="muted">{{ current.channel }}</p>
+          <ion-note *ngIf="state.error" color="danger" class="error-note">{{ state.error }}</ion-note>
+        </div>
+      </div>
+
+      <div class="controls surface-card">
+        <ion-button fill="clear" size="large" color="medium" aria-label="Anterior" (click)="prev()">
+          <ion-icon slot="icon-only" name="play" class="flip-x"></ion-icon>
+        </ion-button>
+        <ion-button fill="solid" size="large" color="primary" [attr.aria-label]="state.isPlaying ? 'Pausar' : 'Reproducir'" (click)="toggle()">
+          <ion-icon slot="icon-only" [name]="state.isPlaying ? 'pause' : 'play'"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="large" color="medium" aria-label="Siguiente" (click)="next()">
+          <ion-icon slot="icon-only" name="play"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="volume-row surface-card">
+        <ion-icon name="volume-high-outline"></ion-icon>
+        <ion-range
+          [value]="state.volume"
+          [min]="0"
+          [max]="100"
+          [step]="1"
+          [pin]="true"
+          color="primary"
+          aria-label="Volumen"
+          (ionChange)="onVolume($event)"
+        ></ion-range>
+        <span class="volume-value">{{ state.volume }}%</span>
+      </div>
+
+      <h3 class="section-title">Cola de reproducción</h3>
+      <ion-list class="queue-list">
+        <ion-item
+          *ngFor="let item of state.queue; let i = index"
+          button
+          [class.current]="item.videoId === current.videoId"
+          (click)="playFromQueue(item, i)"
+        >
+          <ion-thumbnail slot="start">
+            <img *ngIf="item.thumbnail" [src]="item.thumbnail" [alt]="item.title" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">
+            <span *ngIf="!item.thumbnail" class="thumb-placeholder"><ion-icon name="musical-notes-outline"></ion-icon></span>
+          </ion-thumbnail>
+          <ion-label>
+            <h4>{{ item.title }}</h4>
+            <p>{{ item.channel }}</p>
+          </ion-label>
+          <ion-icon slot="end" *ngIf="item.videoId === current.videoId" name="checkmark" color="primary"></ion-icon>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+
+    <ng-template #noTrack>
+      <div class="empty-state">
+        <span class="empty-icon"><ion-icon name="musical-notes-outline"></ion-icon></span>
+        <h3>Nada en reproducción</h3>
+        <p>Vuelve a Descubrir o Buscar y elige una canción para empezar.</p>
+        <ion-button color="primary" class="go-btn" (click)="goDiscover()">Ir a Descubrir</ion-button>
+      </div>
+    </ng-template>
+  </div>
+</ion-content>

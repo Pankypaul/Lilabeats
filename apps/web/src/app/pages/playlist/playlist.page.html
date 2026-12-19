@@ -1,0 +1,58 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/library"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ playlist?.title || 'Playlist' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="danger" aria-label="Eliminar playlist" (click)="deletePlaylist()">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-shell">
+    <div *ngIf="loading" class="loading-row">Cargando playlist…</div>
+    <ion-note *ngIf="error" color="danger" class="error-note">{{ error }}</ion-note>
+
+    <ng-container *ngIf="!loading && playlist">
+      <div class="playlist-hero surface-card">
+        <div class="hero-art"><ion-icon name="albums-outline"></ion-icon></div>
+        <div class="hero-meta">
+          <ion-badge color="primary">Playlist</ion-badge>
+          <h2>{{ playlist.title }}</h2>
+          <p class="muted">{{ playlist.description || 'Sin descripción' }}</p>
+          <p class="muted small">{{ tracks.length }} canciones</p>
+        </div>
+      </div>
+
+      <ion-item lines="none" class="rename-item">
+        <ion-label position="stacked">Renombrar</ion-label>
+        <ion-input [(ngModel)]="newTitle" placeholder="Nuevo nombre"></ion-input>
+        <ion-button slot="end" fill="clear" color="primary" (click)="rename()">Guardar</ion-button>
+      </ion-item>
+
+      <div class="add-row">
+        <ion-button fill="outline" color="primary" (click)="addCurrentTrack()">
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          Añadir canción en reproducción
+        </ion-button>
+        <ion-note color="medium" class="add-hint">Busca canciones en Buscar/Descubrir, reprodúcelas y vuelve aquí para añadirlas.</ion-note>
+      </div>
+
+      <app-track-list
+        [tracks]="tracks"
+        [activeVideoId]="activeVideoId"
+        [isPlaying]="isPlaying"
+        [showFavorite]="false"
+        [showRemove]="true"
+        [emptyTitle]="loading ? '' : 'Playlist vacía'"
+        [emptyText]="'Añade canciones desde la búsqueda o reproduce una y usa el botón de arriba.'"
+        (play)="playTrack($event)"
+        (remove)="removeSong($event)"
+      ></app-track-list>
+    </ng-container>
+  </div>
+</ion-content>

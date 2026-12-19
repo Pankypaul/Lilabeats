@@ -1,0 +1,40 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Buscar</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-shell">
+    <ion-searchbar
+      [(ngModel)]="query"
+      (ionInput)="onSearchInput($event)"
+      (ionClear)="clearSearch()"
+      placeholder="Canciones, artistas, estilos…"
+      animated
+      show-cancel-button="never"
+      [debounce]="0"
+    ></ion-searchbar>
+
+    <ion-note *ngIf="error" color="danger" class="error-note">{{ error }}</ion-note>
+
+    <div *ngIf="searched && !loading && tracks.length > 0" class="results-heading">
+      <h3 class="section-title">Resultados</h3>
+      <ion-note color="medium">{{ tracks.length }} videos</ion-note>
+    </div>
+
+    <app-track-list
+      [tracks]="tracks"
+      [favorites]="favorites"
+      [activeVideoId]="activeVideoId"
+      [isPlaying]="isPlaying"
+      [loading]="loading"
+      [showFavorite]="true"
+      [showAdd]="true"
+      [emptyTitle]="searched ? 'Sin resultados' : '¿Qué quieres escuchar?'"
+      [emptyText]="searched ? 'Prueba con otros términos.' : 'Escribe arriba para buscar en YouTube (vía nuestro backend).'"
+      (play)="playTrack($event)"
+      (favorite)="toggleFavorite($event)"
+    ></app-track-list>
+  </div>
+</ion-content>

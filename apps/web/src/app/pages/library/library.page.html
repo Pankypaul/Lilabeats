@@ -1,0 +1,102 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Biblioteca</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="primary" (click)="createPlaylist()" aria-label="Crear playlist">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-shell">
+    <ion-segment [value]="segment" (ionChange)="onSegmentChange($event)" aria-label="Secciones de biblioteca">
+      <ion-segment-button value="favoritos">
+        <ion-label>Favoritos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="playlists">
+        <ion-label>Playlists</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="historial">
+        <ion-label>Historial</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <ion-note *ngIf="error" color="danger" class="error-note">{{ error }}</ion-note>
+
+    <!-- Favoritos -->
+    <section *ngIf="segment === 'favoritos'">
+      <div class="results-heading">
+        <h3 class="section-title">Tus favoritos</h3>
+        <ion-badge color="primary">{{ favorites.length }}</ion-badge>
+      </div>
+      <app-track-list
+        [tracks]="favoriteTracks"
+        [favorites]="favoriteIds"
+        [activeVideoId]="activeVideoId"
+        [isPlaying]="isPlaying"
+        [loading]="loading"
+        [showFavorite]="true"
+        [showAdd]="true"
+        [emptyTitle]="loading ? '' : 'Aún no tienes favoritos'"
+        [emptyText]="'Toca el corazón en una canción para guardarla aquí.'"
+        (play)="playTrack($event)"
+        (favorite)="removeFavorite($event)"
+      ></app-track-list>
+    </section>
+
+    <!-- Playlists -->
+    <section *ngIf="segment === 'playlists'">
+      <div class="results-heading">
+        <h3 class="section-title">Tus playlists</h3>
+        <ion-button fill="clear" size="small" color="primary" (click)="createPlaylist()">
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          Nueva
+        </ion-button>
+      </div>
+
+      <div *ngIf="loading" class="loading-row">Cargando…</div>
+
+      <div *ngIf="!loading && playlists.length === 0" class="empty-state">
+        <span class="empty-icon"><ion-icon name="albums-outline"></ion-icon></span>
+        <h3>Sin playlists</h3>
+        <p>Crea una playlist y añade canciones desde Buscar o Descubrir.</p>
+      </div>
+
+      <div *ngIf="!loading && playlists.length > 0" class="playlist-list">
+        <div *ngFor="let playlist of playlists" class="playlist-card surface-card" (click)="openPlaylist(playlist)" role="button" tabindex="0" (keydown.enter)="openPlaylist(playlist)">
+          <div class="playlist-art"><ion-icon name="albums-outline"></ion-icon></div>
+          <div class="playlist-meta">
+            <h4>{{ playlist.title }}</h4>
+            <p class="muted">{{ playlist.description || 'Sin descripción' }}</p>
+            <p class="muted small">{{ songCount(playlist) }} canciones</p>
+          </div>
+          <ion-button fill="clear" color="danger" aria-label="Eliminar playlist" (click)="deletePlaylist(playlist, $event)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Historial -->
+    <section *ngIf="segment === 'historial'">
+      <div class="results-heading">
+        <h3 class="section-title">Historial</h3>
+        <ion-badge color="medium">{{ history.length }}</ion-badge>
+      </div>
+      <app-track-list
+        [tracks]="historyTracks"
+        [favorites]="favoriteIds"
+        [activeVideoId]="activeVideoId"
+        [isPlaying]="isPlaying"
+        [loading]="loading"
+        [showFavorite]="false"
+        [showAdd]="true"
+        [emptyTitle]="loading ? '' : 'Sin historial aún'"
+        [emptyText]="'Las canciones que reproduzcas aparecerán aquí.'"
+        (play)="playTrack($event)"
+      ></app-track-list>
+    </section>
+  </div>
+</ion-content>

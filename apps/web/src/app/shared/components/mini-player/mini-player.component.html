@@ -1,0 +1,35 @@
+<div class="mini-player" *ngIf="state.currentTrack as track">
+  <div class="mini-video" [id]="elementId" aria-label="Reproductor de YouTube (controles visibles)"></div>
+
+  <div class="mini-info" (click)="openFull()" role="button" tabindex="0" (keydown.enter)="openFull()">
+    <img *ngIf="track.thumbnail" [src]="track.thumbnail" [alt]="track.title" class="mini-thumb" referrerpolicy="strict-origin-when-cross-origin">
+    <div class="mini-meta">
+      <span class="mini-title">{{ track.title }}</span>
+      <span class="mini-channel">{{ track.channel }}</span>
+    </div>
+  </div>
+
+  <div class="mini-controls">
+    <ion-button fill="clear" size="small" color="medium" aria-label="Anterior" (click)="prev()">
+      <ion-icon slot="icon-only" name="play" class="flip-x"></ion-icon>
+    </ion-button>
+
+    <ion-button
+      fill="solid"
+      size="small"
+      color="primary"
+      [attr.aria-label]="state.isPlaying ? 'Pausar' : 'Reproducir'"
+      (click)="toggle()"
+    >
+      <ion-icon slot="icon-only" [name]="state.isPlaying ? 'pause' : 'play'"></ion-icon>
+    </ion-button>
+
+    <ion-button fill="clear" size="small" color="medium" aria-label="Siguiente" (click)="next()">
+      <ion-icon slot="icon-only" name="play" class="next-icon"></ion-icon>
+    </ion-button>
+
+    <ion-button fill="clear" size="small" color="medium" aria-label="Abrir reproductor" (click)="openFull()">
+      <ion-icon slot="icon-only" name="options-outline"></ion-icon>
+    </ion-button>
+  </div>
+</div>

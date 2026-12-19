@@ -1,0 +1,77 @@
+<ion-content class="ion-padding" color="dark">
+  <div class="auth-shell">
+    <div class="brand-block">
+      <div class="brand-mark"><ion-icon name="musical-notes-outline"></ion-icon></div>
+      <h1>Spofiy Fake</h1>
+      <p>Descubre música con YouTube. Guarda lo que te gusta.</p>
+    </div>
+
+    <div class="auth-card surface-card">
+      <ion-segment [value]="mode" (ionChange)="setMode($event)" aria-label="Modo de autenticación">
+        <ion-segment-button value="login">
+          <ion-label>Iniciar sesión</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="registro">
+          <ion-label>Registro</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <form (ngSubmit)="submit()" #authForm="ngForm" novalidate>
+        <ion-item *ngIf="mode === 'registro'" lines="full">
+          <ion-label position="stacked">Nombre</ion-label>
+          <ion-input
+            name="name"
+            type="text"
+            autocomplete="name"
+            [(ngModel)]="name"
+            placeholder="Cómo te llamas"
+            required
+          ></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Correo electrónico</ion-label>
+          <ion-input
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            [(ngModel)]="email"
+            placeholder="tu@correo.com"
+            required
+          ></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Contraseña</ion-label>
+          <ion-input
+            name="password"
+            type="password"
+            [autocomplete]="mode === 'registro' ? 'new-password' : 'current-password'"
+            [(ngModel)]="password"
+            placeholder="Mínimo 6 caracteres"
+            required
+          ></ion-input>
+        </ion-item>
+
+        <ion-note *ngIf="error" color="danger" class="form-note">{{ error }}</ion-note>
+        <ion-note *ngIf="notice && !error" color="success" class="form-note">{{ notice }}</ion-note>
+
+        <ion-button
+          type="submit"
+          expand="block"
+          color="primary"
+          class="submit-btn"
+          [disabled]="loading"
+        >
+          <ion-spinner *ngIf="loading" name="dots" slot="start"></ion-spinner>
+          {{ mode === 'registro' ? 'Crear cuenta' : 'Entrar' }}
+        </ion-button>
+      </form>
+    </div>
+
+    <p class="fine-print">
+      Tu biblioteca se guarda en Supabase. La búsqueda proviene de YouTube a través de nuestro backend seguro.
+    </p>
+  </div>
+</ion-content>

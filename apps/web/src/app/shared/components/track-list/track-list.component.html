@@ -1,0 +1,81 @@
+<div *ngIf="loading" class="loading-row" aria-label="Cargando canciones">
+  <ion-spinner name="dots"></ion-spinner>
+  <span>Buscando en YouTube…</span>
+</div>
+
+<div *ngIf="!loading && tracks.length === 0" class="empty-state">
+  <span class="empty-icon"><ion-icon name="musical-notes-outline"></ion-icon></span>
+  <h3>{{ emptyTitle }}</h3>
+  <p>{{ emptyText }}</p>
+</div>
+
+<div *ngIf="!loading && tracks.length > 0" class="track-list">
+  <div
+    *ngFor="let track of tracks"
+    class="track-row"
+    [class.active]="isActive(track.videoId)"
+    (click)="play.emit(track)"
+    role="button"
+    tabindex="0"
+    (keydown.enter)="play.emit(track)"
+  >
+    <img
+      *ngIf="track.thumbnail"
+      class="thumb"
+      [src]="track.thumbnail"
+      [alt]="track.title"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+    >
+    <div *ngIf="!track.thumbnail" class="thumb placeholder"><ion-icon name="musical-notes-outline"></ion-icon></div>
+
+    <div class="meta">
+      <p class="title">{{ track.title }}</p>
+      <p class="subtitle">
+        {{ track.channel }}
+        <span *ngIf="track.durationSeconds"> · {{ formatDuration(track.durationSeconds) }}</span>
+        <span *ngIf="isActive(track.videoId) && isPlaying" class="playing-tag"> · reproduciendo</span>
+      </p>
+    </div>
+
+    <div class="actions" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+      <ion-button
+        *ngIf="showFavorite"
+        fill="clear"
+        size="small"
+        [color]="isFavorite(track.videoId) ? 'danger' : 'medium'"
+        [attr.aria-label]="isFavorite(track.videoId) ? 'Quitar de favoritos' : 'Añadir a favoritos'"
+        (click)="favorite.emit(track)"
+      >
+        <ion-icon slot="icon-only" [name]="isFavorite(track.videoId) ? 'heart' : 'heart-outline'"></ion-icon>
+      </ion-button>
+
+      <ion-button
+        *ngIf="showAdd"
+        fill="clear"
+        size="small"
+        color="medium"
+        class="hide-mobile"
+        aria-label="Añadir a playlist"
+        (click)="add.emit(track)"
+      >
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+
+      <ion-button
+        *ngIf="showRemove"
+        fill="clear"
+        size="small"
+        color="danger"
+        aria-label="Quitar de playlist"
+        (click)="remove.emit(track)"
+      >
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+
+      <ion-button fill="solid" size="small" color="primary" aria-label="Reproducir" (click)="play.emit(track)">
+        <ion-icon slot="icon-only" [name]="isActive(track.videoId) && isPlaying ? 'pause' : 'play'"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      <span class="brand-title">Spofiy <span>Fake</span></span>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="medium" aria-label="Modos disponibles" disabled>
+        <ion-icon slot="icon-only" name="options-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="page-shell">
+    <h2 class="section-title">Descubre tu ritmo</h2>
+    <p class="section-subtitle">Elige un modo y exploramos YouTube contigo. (Solo metadatos; el video se reproduce de forma visible.)</p>
+
+    <div class="mood-chips" role="tablist" aria-label="Modos de descubrimiento">
+      <button
+        *ngFor="let mood of moods"
+        class="mood-chip"
+        [class.active]="activeMood === mood.key"
+        (click)="selectMood(mood.key)"
+        role="tab"
+        [attr.aria-selected]="activeMood === mood.key"
+      >
+        <ion-icon [name]="mood.icon"></ion-icon>
+        {{ mood.label }}
+      </button>
+    </div>
+
+    <div class="results-heading">
+      <h3 class="section-title">Para ti</h3>
+      <ion-note color="medium">{{ tracks.length }} canciones</ion-note>
+    </div>
+
+    <ion-note *ngIf="error" color="danger" class="error-note">{{ error }}</ion-note>
+
+    <app-track-list
+      [tracks]="tracks"
+      [favorites]="favorites"
+      [activeVideoId]="activeVideoId"
+      [isPlaying]="isPlaying"
+      [loading]="loading"
+      [showFavorite]="true"
+      [showAdd]="true"
+      (play)="playTrack($event)"
+      (favorite)="toggleFavorite($event)"
+    ></app-track-list>
+  </div>
+</ion-content>
